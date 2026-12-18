@@ -79,6 +79,14 @@ describe('dose reminders', () => {
     expect(n.payload.body).toBe('Zosia: Antybiotyk 5 ml\nKuba: Syrop 10 ml')
   })
 
+  test('late-evening dose given before midnight gets no repeat after midnight', () => {
+    const f = family({
+      medications: [med('m1', 'Antybiotyk', '5 ml')], schedules: [daily('m1', '23:50')],
+      events: [given('m1', '2026-12-18T22:50:00.000Z', '2026-12-18T22:50:30.000Z')],
+    })
+    expect(planNotifications(f, at('2026-12-18T23:05:30Z'))).toEqual([])
+  })
+
   test('repeat of a late-evening dose still arrives after midnight', () => {
     const f = family({ medications: [med('m1', 'Antybiotyk', '5 ml')], schedules: [daily('m1', '23:50')] })
     const out = planNotifications(f, at('2026-12-18T23:05:30Z')) // 00:05:30 local on the 19th

@@ -10,7 +10,9 @@ export type FamilyTickData = {
   children: Child[]
   medications: Medication[]
   schedules: Schedule[]
-  events: DoseEvent[] // events for recent doses plus events with `at` in the last 10 min
+  // Every event whose scheduledFor is on or after local midnight of YESTERDAY (repeats of a
+  // late-evening dose run past midnight) plus every event with `at` in the last 10 minutes.
+  events: DoseEvent[]
   prnDoses: PrnDose[] // createdAt in the last 10 min
   cabinetItems: CabinetItem[] // expiresOn === today
 }
