@@ -10,7 +10,7 @@
     "lint": "oxlint",
     "typecheck": "tsc -b",
     "test": "vitest run --exclude 'tests/db/**'",
-    "test:db": "vitest run tests/db"
+    "test:db": "bash scripts/test-db.sh >/dev/null && vitest run tests/db --no-file-parallelism"
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",
