@@ -123,3 +123,5 @@ legend { font-weight: 600; color: var(--heading); margin-bottom: 6px; }
 .chips legend { width: 100%; }
 .chip { background: var(--card); color: var(--heading); font-weight: 600; }
 .chip.selected { background: var(--primary); color: #fff; }
+.med-row { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
+.med-name { font-weight: 700; color: var(--heading); }
