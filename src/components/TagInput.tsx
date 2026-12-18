@@ -3,7 +3,7 @@ import { TAG_SUGGESTIONS } from '@domain/expiry.ts'
 
 type Props = { value: string[]; onChange: (tags: string[]) => void; suggestions?: string[] }
 
-/** Chosen tags (tap ✕ to remove), a free-text field (Enter or „Dodaj”) and suggested tags not yet chosen. */
+/** Chosen tags (tap one to remove it), a free-text field (Enter or „Dodaj”) and suggested tags not yet chosen. */
 export function TagInput({ value, onChange, suggestions = TAG_SUGGESTIONS }: Props) {
   const [text, setText] = useState('')
   const add = (t: string) => {
@@ -18,10 +18,8 @@ export function TagInput({ value, onChange, suggestions = TAG_SUGGESTIONS }: Pro
       {value.length > 0 && (
         <div className="chips">
           {value.map((t) => (
-            <span key={t} className="chip selected tag">
-              {t}
-              <button type="button" className="tag-remove" aria-label={`Usuń tag ${t}`} onClick={() => onChange(value.filter((x) => x !== t))}>✕</button>
-            </span>
+            <button key={t} type="button" className="chip selected" aria-label={`Usuń tag ${t}`}
+              onClick={() => onChange(value.filter((x) => x !== t))}>{t} ✕</button>
           ))}
         </div>
       )}
