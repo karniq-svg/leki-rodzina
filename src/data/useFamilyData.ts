@@ -4,8 +4,8 @@ import type { FamilyApi, FamilySnapshot } from './api.ts'
 type FamilyData = { snap: FamilySnapshot | null; live: boolean; error: boolean; reload: () => Promise<void> }
 
 /**
- * Loads the family's data and reloads it whenever anything changes on any phone,
- * and again after the live connection comes back (changes may have been missed).
+ * Loads the family's data and reloads it whenever anything changes on any phone, whenever the live
+ * connection is (re)established, and when the app becomes visible again or the phone gets back online.
  */
 export function useFamilyData(api: FamilyApi): FamilyData {
   const [snap, setSnap] = useState<FamilySnapshot | null>(null)
@@ -27,8 +27,12 @@ export function useFamilyData(api: FamilyApi): FamilyData {
   useEffect(() => {
     active.current = true
     let timer: ReturnType<typeof setTimeout> | null = null
-    let wasLive: boolean | null = null
     void reload()
+    // A phone waking the app up, or getting its connection back, may have missed realtime events.
+    const onVisible = () => { if (document.visibilityState === 'visible') void reload() }
+    const onOnline = () => void reload()
+    document.addEventListener('visibilitychange', onVisible)
+    window.addEventListener('online', onOnline)
     const unsubscribe = api.subscribe(
       () => {
         if (timer) clearTimeout(timer)
@@ -37,13 +41,15 @@ export function useFamilyData(api: FamilyApi): FamilyData {
       (isLive) => {
         if (!active.current) return
         setLive(isLive)
-        if (isLive && wasLive === false) void reload()
-        wasLive = isLive
+        // Every (re)connection reloads: changes made before the channel was ready are not replayed.
+        if (isLive) void reload()
       },
     )
     return () => {
       active.current = false
       if (timer) clearTimeout(timer)
+      document.removeEventListener('visibilitychange', onVisible)
+      window.removeEventListener('online', onOnline)
       unsubscribe()
     }
   }, [api, reload])

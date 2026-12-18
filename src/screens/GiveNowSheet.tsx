@@ -21,7 +21,6 @@ export function GiveNowSheet({ snap, api, now, onClose, reload }: Props) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const today = localDate(now)
-  const byName = (id: string | null) => snap.members.find((m) => m.id === id)?.displayName ?? '—'
 
   const history = (c: Child, ch: Pick<Choice, 'medicationId' | 'cabinetItemId'>) =>
     snap.prnDoses.filter((p) => p.childId === c.id && sameMedicine(p, ch.medicationId, ch.cabinetItemId))
@@ -66,13 +65,26 @@ export function GiveNowSheet({ snap, api, now, onClose, reload }: Props) {
     } finally { setBusy(false) }
   }
 
-  function trySave() {
+  async function trySave() {
     if (!dose.trim()) return setError('Podaj dawkę')
+    // The screen may have missed an update from the other phone: check against the latest doses.
+    setBusy(true)
+    setError('')
+    let fresh: FamilySnapshot
+    try {
+      fresh = await api.loadAll()
+    } catch {
+      setBusy(false)
+      return setError('Nie udało się sprawdzić ostatnich dawek. Sprawdź połączenie i spróbuj ponownie.')
+    }
+    setBusy(false)
     const at = givenAt()
-    const check = prnCheck(choice!.limits, history(child!, choice!), at)
+    const latest = fresh.prnDoses.filter((p) => p.childId === child!.id && sameMedicine(p, choice!.medicationId, choice!.cabinetItemId))
+    const check = prnCheck(choice!.limits, latest, at)
+    const who = (id: string | null) => fresh.members.find((m) => m.id === id)?.displayName ?? '—'
     const w: string[] = []
     if (check.tooSoon && check.lastDose) {
-      w.push(`Ostatnia dawka: ${fmtTime(check.lastDose.givenAt)} (${byName(check.lastDose.byMemberId)}), ` +
+      w.push(`Ostatnia dawka: ${fmtTime(check.lastDose.givenAt)} (${who(check.lastDose.byMemberId)}), ` +
         `${formatRemaining(at.getTime() - Date.parse(check.lastDose.givenAt))} temu. ` +
         `Minimalny odstęp: ${formatRemaining(choice!.limits.minIntervalMinutes! * 60_000)}. Na pewno podać?`)
     }
@@ -125,7 +137,7 @@ export function GiveNowSheet({ snap, api, now, onClose, reload }: Props) {
               ))}
             </fieldset>
             {error && <p className="error" role="alert">{error}</p>}
-            <button type="button" disabled={busy} onClick={trySave}>Zapisz</button>
+            <button type="button" disabled={busy} onClick={() => void trySave()}>Zapisz</button>
           </div>
         )}
         {warnings && (
