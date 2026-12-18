@@ -1,6 +1,7 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { rowToCabinetItem, rowToChild, rowToEvent, rowToMedication, rowToMember, rowToPrn, rowToSchedule } from '@domain/mappers.ts'
 import type { Api, FamilySnapshot } from './api.ts'
+import { fetchAllRows } from './fetchAllRows.ts'
 
 const TABLES = ['members', 'children', 'medications', 'schedules', 'dose_events', 'prn_doses', 'cabinet_items'] as const
 
@@ -77,8 +78,11 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
         db.from('children').select('*').order('created_at'),
         db.from('medications').select('*').order('created_at'),
         db.from('schedules').select('*'),
-        db.from('dose_events').select('*').gte('scheduled_for', since),
-        db.from('prn_doses').select('*').gte('given_at', since),
+        // Paged and newest first: one request is capped at 1000 rows, and today's records must never be the ones cut off.
+        fetchAllRows<Row>((a, b) => db.from('dose_events').select('*').gte('scheduled_for', since)
+          .order('scheduled_for', { ascending: false }).order('id').range(a, b)).then((data) => ({ data, error: null })),
+        fetchAllRows<Row>((a, b) => db.from('prn_doses').select('*').gte('given_at', since)
+          .order('given_at', { ascending: false }).order('id').range(a, b)).then((data) => ({ data, error: null })),
         db.from('cabinet_items').select('*'),
       ]).then((rs) => rs.map((r) => must<Row[]>(r)))
       const allMembers = members.map(rowToMember)
