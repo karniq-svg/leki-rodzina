@@ -118,7 +118,7 @@ export function MedicationForm({ snap, api, today, medication: med, schedule: sc
 
   return (
     <main>
-      <h1>{med ? 'Edytuj lek' : 'Nowy lek'}</h1>
+      <h2>{med ? 'Edytuj lek' : 'Nowy lek'}</h2>
       {med && !med.isPrn && <Banner kind="info">Zmiana planu obowiązuje od teraz. Historia podanych dawek się nie zmienia.</Banner>}
       <form className="form" noValidate onSubmit={(e) => { e.preventDefault(); void save() }}>
         <label>Dziecko

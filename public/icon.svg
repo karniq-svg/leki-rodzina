@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#2B8FD6"/>
+  <defs><clipPath id="capsule"><rect x="116" y="196" width="280" height="120" rx="60"/></clipPath></defs>
+  <g transform="rotate(-45 256 256)">
+    <g clip-path="url(#capsule)">
+      <rect x="116" y="196" width="140" height="120" fill="#FFFFFF"/>
+      <rect x="256" y="196" width="140" height="120" fill="#BFE0F7"/>
+    </g>
+    <rect x="116" y="196" width="280" height="120" rx="60" fill="none" stroke="#FFFFFF" stroke-width="10"/>
+  </g>
+</svg>

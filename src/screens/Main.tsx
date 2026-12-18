@@ -10,6 +10,7 @@ import { TabBar } from '../components/TabBar.tsx'
 import { useRoute } from '../lib/route.ts'
 import { Cabinet } from './Cabinet.tsx'
 import { Calendar } from './Calendar.tsx'
+import { Settings } from './Settings.tsx'
 import { Medications } from './Medications.tsx'
 import { Today } from './Today.tsx'
 
@@ -17,7 +18,7 @@ const CLOCK_MS = 30_000
 const realNow = () => new Date()
 
 /** Signed-in part of the app: one screen per tab. `now` is injectable for tests. */
-export function Main({ api, now = realNow }: { api: Api; now?: () => Date }) {
+export function Main({ api, now = realNow, onSignedOut = () => {} }: { api: Api; now?: () => Date; onSignedOut?: () => void }) {
   const route = useRoute()
   const { snap, live, error, reload } = useFamilyData(api)
   const online = useOnline(live)
@@ -50,7 +51,7 @@ export function Main({ api, now = realNow }: { api: Api; now?: () => Date }) {
       {route === 'kalendarz' && <Calendar snap={snap} now={current} />}
       {route === 'apteczka' && <Cabinet snap={snap} api={api} now={current} reload={reload} />}
       {route === 'leki' && <Medications snap={snap} api={api} now={current} reload={reload} />}
-      {route === 'ustawienia' && <main><p className="muted">{route}</p></main>}
+      {route === 'ustawienia' && <Settings snap={snap} api={api} reload={reload} onSignedOut={onSignedOut} />}
       <TabBar current={route} />
     </>
   )

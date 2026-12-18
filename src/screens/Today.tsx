@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { isExpired } from '@domain/expiry.ts'
 import { formatRemaining, prnCheck, sameMedicine } from '@domain/prn.ts'
 import { plannedDosesForDate } from '@domain/schedule.ts'
 import { canUndo, doseStatus, findEvent } from '@domain/status.ts'
 import { localDate } from '@domain/time.ts'
 import { Banner } from '../components/Banner.tsx'
+import { pushState } from '../lib/push.ts'
 import { DoseRow } from '../components/DoseRow.tsx'
 import type { FamilyApi, FamilySnapshot } from '../data/api.ts'
 import { fmtDayHeading, fmtTime } from '../lib/format.ts'
@@ -16,6 +17,12 @@ export function Today({ snap, api, online, now, reload }: Props) {
   const [message, setMessage] = useState('')
   const [giving, setGiving] = useState(false)
   const [pending, setPending] = useState<ReadonlySet<string>>(new Set()) // doses being saved right now
+  const [pushOff, setPushOff] = useState(false)
+  useEffect(() => {
+    let alive = true
+    pushState().then((s) => { if (alive) setPushOff(s !== 'on') }, () => { if (alive) setPushOff(true) })
+    return () => { alive = false }
+  }, [])
   const busy = (key: string, on: boolean) => setPending((p) => {
     const n = new Set(p)
     if (on) n.add(key)
@@ -56,6 +63,7 @@ export function Today({ snap, api, online, now, reload }: Props) {
   return (
     <main>
       <h2>Dziś, {fmtDayHeading(today)}</h2>
+      {pushOff && <Banner kind="info">Powiadomienia są wyłączone na tym telefonie. Włącz je w Ustawieniach.</Banner>}
       {!online && <Banner kind="warn">Brak połączenia – nie można teraz oznaczać dawek</Banner>}
       {message && <Banner kind="error">{message}</Banner>}
 

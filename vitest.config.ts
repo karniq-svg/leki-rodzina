@@ -11,5 +11,6 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./tests/setup.ts'],
     include: ['tests/**/*.test.{ts,tsx}'],
+    env: { VITE_VAPID_PUBLIC_KEY: 'AQID' }, // dummy key; real one comes from .env
   },
 })

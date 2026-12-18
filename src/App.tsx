@@ -41,7 +41,7 @@ export default function App({ api }: { api: Api }) {
       {stage === 'install' && <InstallGuide />}
       {stage === 'login' && <Login api={api} onDone={refresh} />}
       {stage === 'onboarding' && <Onboarding api={api} onDone={refresh} />}
-      {stage === 'main' && <Main api={api} />}
+      {stage === 'main' && <Main api={api} onSignedOut={refresh} />}
     </div>
   )
 }

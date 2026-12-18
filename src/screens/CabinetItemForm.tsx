@@ -46,7 +46,7 @@ export function CabinetItemForm({ api, item, tagsInUse, onDone, reload }: Props)
 
   return (
     <main>
-      <h1>{item ? 'Edytuj pozycję' : 'Nowa pozycja w apteczce'}</h1>
+      <h2>{item ? 'Edytuj pozycję' : 'Nowa pozycja w apteczce'}</h2>
       <form className="form" noValidate onSubmit={(e) => { e.preventDefault(); save() }}>
         <label>Nazwa
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="np. Nurofen (syrop)" />

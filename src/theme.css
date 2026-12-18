@@ -125,7 +125,7 @@ legend { font-weight: 600; color: var(--heading); margin-bottom: 6px; }
 .chip.selected { background: var(--primary); color: #fff; }
 .med-row { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
 .med-name { font-weight: 700; color: var(--heading); }
-.month-nav h2 { text-align: center; margin: 0; }
+.month-nav h3 { text-align: center; margin: 0; }
 .month { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 16px; }
 .month th { font-size: 0.8rem; color: var(--muted); font-weight: 600; padding: 4px 0; }
 .month td { padding: 2px; text-align: center; }
@@ -144,3 +144,4 @@ li.expired .item-name { color: var(--bad); }
 .item-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .tag-pill { background: #fff; color: var(--heading); border-radius: 999px; padding: 2px 10px; font-size: 0.8rem; font-weight: 600; }
 .tag-input { display: flex; flex-direction: column; gap: 8px; }
+h3 { font-size: 1.05rem; color: var(--heading); margin: 14px 0 8px; }

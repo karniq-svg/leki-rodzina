@@ -54,7 +54,7 @@ export function Calendar({ snap, now }: Props) {
 
   return (
     <main>
-      <h1>Kalendarz</h1>
+      <h2>Kalendarz</h2>
       {snap.children.length > 1 && (
         <div className="chips" role="group" aria-label="Dziecko">
           <button type="button" className={`chip${childFilter === null ? ' selected' : ''}`} aria-pressed={childFilter === null}
@@ -68,7 +68,7 @@ export function Calendar({ snap, now }: Props) {
 
       <div className="row month-nav">
         <button type="button" className="secondary" aria-label="Poprzedni miesiąc" onClick={() => shift(-1)}>‹</button>
-        <h2 className="grow">{`${MONTHS[month.m - 1]} ${month.y}`}</h2>
+        <h3 className="grow">{`${MONTHS[month.m - 1]} ${month.y}`}</h3>
         <button type="button" className="secondary" aria-label="Następny miesiąc" onClick={() => shift(1)}>›</button>
       </div>
 
@@ -99,7 +99,7 @@ export function Calendar({ snap, now }: Props) {
       </table>
 
       <section aria-label={heading}>
-        <h2>{heading}</h2>
+        <h3>{heading}</h3>
         {dayDoses.length === 0 && dayPrn.length === 0 && <p className="muted">Brak dawek tego dnia.</p>}
         {shownChildren.map((c) => {
           const doses = dayDoses.filter((d) => d.childId === c.id)

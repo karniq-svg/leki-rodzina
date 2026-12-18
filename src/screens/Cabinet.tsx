@@ -24,7 +24,7 @@ export function Cabinet({ snap, api, now, reload }: Props) {
 
   return (
     <main>
-      <h1>Apteczka</h1>
+      <h2>Apteczka</h2>
       {snap.cabinetItems.length === 0 ? (
         <p className="muted">Apteczka jest pusta. Dodaj pierwszy lek przyciskiem poniżej.</p>
       ) : (
