@@ -22,7 +22,7 @@ export const rowToSchedule = (r: Row): Schedule => ({
 
 export const rowToEvent = (r: Row): DoseEvent => ({
   id: r.id, medicationId: r.medication_id, scheduledFor: iso(r.scheduled_for), status: r.status,
-  byMemberId: r.by_member_id, at: iso(r.at),
+  byMemberId: r.by_member_id, at: iso(r.at), dose: r.dose ?? null,
 })
 
 export const rowToPrn = (r: Row): PrnDose => ({

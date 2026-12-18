@@ -100,7 +100,9 @@ export function createFakeBackend(opts: { now?: () => Date } = {}): FakeBackend 
       async markDose(medicationId, scheduledFor, status): Promise<MarkResult> {
         const existing = store.events.find((e) => e.medicationId === medicationId && Date.parse(e.scheduledFor) === Date.parse(scheduledFor))
         if (existing) return { ok: false, conflict: strip(existing) }
-        store.events.push({ id: id('event'), medicationId, scheduledFor: new Date(scheduledFor).toISOString(), status, byMemberId: me()!.id, at: now().toISOString(), familyId: fam() })
+        // Mirrors the DB trigger: the dose amount is stored with the record.
+        const dose = store.medications.find((m) => m.id === medicationId)?.dose ?? null
+        store.events.push({ id: id('event'), medicationId, scheduledFor: new Date(scheduledFor).toISOString(), status, byMemberId: me()!.id, at: now().toISOString(), dose, familyId: fam() })
         return changed({ ok: true })
       },
       async undoDose(eventId) {

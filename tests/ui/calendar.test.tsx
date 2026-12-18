@@ -87,3 +87,16 @@ test('with two children a filter limits the dots and the day list to one child',
   await user.click(screen.getByRole('button', { name: 'Wszystkie' }))
   expect(screen.getByText('Probiotyk')).toBeInTheDocument()
 })
+
+test('a given dose keeps the amount it was given with after the medicine dose is changed', async () => {
+  const f = await setup()
+  const med = (await f.mama.loadAll()).medications.find((m) => m.id === f.vitId)!
+  await f.mama.saveMedication({ ...med, dose: '2 krople', schedule: null })
+  const user = userEvent.setup()
+  render(<Main api={f.tata} now={f.now} />)
+  await user.click(await screen.findByRole('button', { name: '17' }))
+  const details = screen.getByRole('region', { name: 'czwartek, 17 grudnia' })
+  expect(within(details).getByText('1 kropla')).toBeInTheDocument()
+  await user.click(day(19))
+  expect(within(screen.getByRole('region', { name: 'sobota, 19 grudnia' })).getByText('2 krople')).toBeInTheDocument()
+})

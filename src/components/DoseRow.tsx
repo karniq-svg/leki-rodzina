@@ -16,7 +16,7 @@ export function DoseRow({ time, med, status, event, byName, expiredWarning, acti
     <li className={`card dose dose-${status}`}>
       <div className="row">
         <strong className="time">{time}</strong>
-        <span className="grow">{med.name} <span className="muted">{med.dose}</span></span>
+        <span className="grow">{med.name} <span className="muted">{event?.dose ?? med.dose}</span></span>
         {status === 'late' && <span className="pill late">Spóźniona</span>}
       </div>
       {event && (

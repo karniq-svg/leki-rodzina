@@ -79,7 +79,7 @@ export function planNotifications(f: FamilyTickData, now: Date): OutgoingNotific
     out.push({
       key: `given:${e.id}`, familyId: f.familyId, recipientMemberIds: allExcept(e.byMemberId),
       payload: {
-        title: `✓ ${childName(m.childId)} · ${m.name} ${m.dose}`,
+        title: `✓ ${childName(m.childId)} · ${m.name} ${e.dose ?? m.dose}`,
         body: `Podane przez: ${memberName(e.byMemberId)}, ${localTime(new Date(e.at))}`,
         url: '#/dzis', tag: `given-${e.id}`, badge,
       },

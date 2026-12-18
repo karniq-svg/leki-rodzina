@@ -16,8 +16,8 @@ describe('database row mappers', () => {
       validFrom: '2026-12-17T23:00:00.000Z', validTo: null })
   })
   test('dose event, prn dose, member, child, cabinet item', () => {
-    expect(rowToEvent({ id: 'e', medication_id: 'm', scheduled_for: '2026-12-18T07:00:00+00:00', status: 'given', by_member_id: 'b', at: '2026-12-18T07:05:00+00:00' }))
-      .toEqual({ id: 'e', medicationId: 'm', scheduledFor: '2026-12-18T07:00:00.000Z', status: 'given', byMemberId: 'b', at: '2026-12-18T07:05:00.000Z' })
+    expect(rowToEvent({ id: 'e', medication_id: 'm', scheduled_for: '2026-12-18T07:00:00+00:00', status: 'given', by_member_id: 'b', at: '2026-12-18T07:05:00+00:00', dose: '5 ml' }))
+      .toEqual({ id: 'e', medicationId: 'm', scheduledFor: '2026-12-18T07:00:00.000Z', status: 'given', byMemberId: 'b', at: '2026-12-18T07:05:00.000Z', dose: '5 ml' })
     expect(rowToPrn({ id: 'p', child_id: 'c', medication_id: null, cabinet_item_id: 'i', name: 'N', dose: '5 ml',
       given_at: '2026-12-18T01:10:00+00:00', created_at: '2026-12-18T01:12:00+00:00', by_member_id: null }))
       .toEqual({ id: 'p', childId: 'c', medicationId: null, cabinetItemId: 'i', name: 'N', dose: '5 ml',

@@ -36,6 +36,7 @@ export type DoseEvent = {
   status: 'given' | 'skipped'
   byMemberId: string | null // null after the member was removed
   at: string
+  dose?: string | null // amount when recorded (null for older records)
 }
 
 export type PlannedDose = { medicationId: string; childId: string; scheduledFor: string; localTime: HHMM }

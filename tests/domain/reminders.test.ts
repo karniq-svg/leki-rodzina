@@ -36,6 +36,12 @@ describe('dose reminders', () => {
     }])
   })
 
+  test('the "given" message shows the amount stored with the dose, not the current medicine dose', () => {
+    const f = family({ events: [{ ...given('m1', T, '2026-12-18T13:08:00.000Z'), dose: '4 ml' }] })
+    const info = planNotifications(f, at('2026-12-18T13:15:10Z')).find((n) => n.key.startsWith('given:'))!
+    expect(info.payload.title).toBe('✓ Zosia · Antybiotyk 4 ml')
+  })
+
   test('after one dose is given: repeat only for the other, and tell the other parent', () => {
     const f = family({ events: [given('m1', T, '2026-12-18T13:08:00.000Z')] })
     const out = planNotifications(f, at('2026-12-18T13:15:10Z'))
