@@ -168,7 +168,13 @@ export function createFakeBackend(opts: { now?: () => Date } = {}): FakeBackend 
       },
       async removeMember(memberId) {
         const familyId = fam()
+        const before = store.members.length
         store.members = store.members.filter((m) => !(m.id === memberId && m.familyId === familyId))
+        if (store.members.length === before) throw new Error('not_allowed')
+        // like the database: history stays, without the name; their phones stop getting notifications
+        for (const e of store.events) if (e.byMemberId === memberId) e.byMemberId = null
+        for (const p of store.prnDoses) if (p.byMemberId === memberId) p.byMemberId = null
+        store.subscriptions = store.subscriptions.filter((s) => s.memberId !== memberId)
         notify()
       },
       async renameMe(displayName) {

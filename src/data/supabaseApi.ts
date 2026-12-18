@@ -100,7 +100,11 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
         if (closed) return
         channel = db.channel(`family-${m.familyId}`)
         for (const table of TABLES) {
-          channel.on('postgres_changes', { event: '*', schema: 'public', table, filter: `family_id=eq.${m.familyId}` }, () => onChange())
+          // inserts and updates can be filtered by family; deletes cannot (they carry only the id),
+          // so every delete triggers a reload — undo on one phone must show up on the other.
+          channel.on('postgres_changes', { event: 'INSERT', schema: 'public', table, filter: `family_id=eq.${m.familyId}` }, () => onChange())
+          channel.on('postgres_changes', { event: 'UPDATE', schema: 'public', table, filter: `family_id=eq.${m.familyId}` }, () => onChange())
+          channel.on('postgres_changes', { event: 'DELETE', schema: 'public', table }, () => onChange())
         }
         channel.subscribe((status) => onStatus(status === 'SUBSCRIBED'))
       }).catch(() => onStatus(false))
@@ -170,7 +174,7 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
       must(await db.from('members').update({ display_name: displayName.trim() }).eq('id', m.id))
     },
     async savePushSubscription(sub) {
-      must(await db.from('push_subscriptions').insert({ endpoint: sub.endpoint, p256dh: sub.keys?.p256dh, auth: sub.keys?.auth }))
+      await rpc('save_push_subscription', { p_endpoint: sub.endpoint, p_p256dh: sub.keys?.p256dh, p_auth: sub.keys?.auth })
     },
     async sendTestPush() {
       const { data, error } = await db.functions.invoke('test-push')

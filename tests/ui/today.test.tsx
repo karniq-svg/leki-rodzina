@@ -80,3 +80,18 @@ test('a day without doses says so', async () => {
   render(<Main api={mama} now={now} />)
   expect(await screen.findByText('Na dziś nie ma zaplanowanych dawek.')).toBeInTheDocument()
 })
+
+test('a quick double tap records the dose once, without a confusing message', async () => {
+  const { mama, now } = await twoParents()
+  const user = userEvent.setup()
+  // a real network takes a moment: the second tap lands before the first one is saved
+  const slow = { ...mama, markDose: async (...a: Parameters<typeof mama.markDose>) => {
+    await new Promise((r) => setTimeout(r, 50))
+    return mama.markDose(...a)
+  } }
+  render(<Main api={slow} now={now} />)
+  await screen.findAllByText('14:00')
+  await user.dblClick(within(row(screen.getByRole('main'), '14:00')).getByRole('button', { name: 'Podane' }))
+  expect(await screen.findByText('✓ Podane – Mama 14:30')).toBeInTheDocument()
+  expect(screen.queryByText(/Ta dawka została już/)).not.toBeInTheDocument()
+})

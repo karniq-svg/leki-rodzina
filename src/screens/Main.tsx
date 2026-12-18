@@ -5,16 +5,18 @@ import { localDate } from '@domain/time.ts'
 import type { Api } from '../data/api.ts'
 import { useFamilyData } from '../data/useFamilyData.ts'
 import { useOnline } from '../data/useOnline.ts'
+import { Banner } from '../components/Banner.tsx'
 import { TabBar } from '../components/TabBar.tsx'
 import { useRoute } from '../lib/route.ts'
 import { Today } from './Today.tsx'
 
 const CLOCK_MS = 30_000
+const realNow = () => new Date()
 
 /** Signed-in part of the app: one screen per tab. `now` is injectable for tests. */
-export function Main({ api, now = () => new Date() }: { api: Api; now?: () => Date }) {
+export function Main({ api, now = realNow }: { api: Api; now?: () => Date }) {
   const route = useRoute()
-  const { snap, live, reload } = useFamilyData(api)
+  const { snap, live, error, reload } = useFamilyData(api)
   const online = useOnline(live)
   const [clock, setClock] = useState(now)
   useEffect(() => {
@@ -32,6 +34,12 @@ export function Main({ api, now = () => new Date() }: { api: Api; now?: () => Da
     else nav.clearAppBadge?.().catch(() => {})
   }, [snap, current])
 
+  if (!snap && error) return (
+    <main>
+      <Banner kind="error">Nie udało się wczytać danych. Sprawdź połączenie z internetem.</Banner>
+      <button type="button" onClick={() => void reload()}>Spróbuj ponownie</button>
+    </main>
+  )
   if (!snap) return <main><p className="muted">Wczytywanie…</p></main>
   return (
     <>

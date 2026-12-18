@@ -12,6 +12,13 @@ type Props = { snap: FamilySnapshot; api: FamilyApi; online: boolean; now: Date;
 
 export function Today({ snap, api, online, now, reload }: Props) {
   const [message, setMessage] = useState('')
+  const [pending, setPending] = useState<ReadonlySet<string>>(new Set()) // doses being saved right now
+  const busy = (key: string, on: boolean) => setPending((p) => {
+    const n = new Set(p)
+    if (on) n.add(key)
+    else n.delete(key)
+    return n
+  })
   const today = localDate(now)
   const doses = plannedDosesForDate(today, snap.medications, snap.schedules)
   const medById = new Map(snap.medications.map((m) => [m.id, m]))
@@ -20,6 +27,9 @@ export function Today({ snap, api, online, now, reload }: Props) {
   const expiredIds = new Set(expiredItems.map((i) => i.id))
 
   async function mark(medicationId: string, scheduledFor: string, status: 'given' | 'skipped') {
+    const key = `${medicationId}-${scheduledFor}`
+    if (pending.has(key)) return
+    busy(key, true)
     setMessage('')
     try {
       const r = await api.markDose(medicationId, scheduledFor, status)
@@ -31,6 +41,7 @@ export function Today({ snap, api, online, now, reload }: Props) {
       setMessage('Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie.')
     }
     await reload()
+    busy(key, false)
   }
 
   async function undo(eventId: string) {
@@ -61,7 +72,7 @@ export function Today({ snap, api, online, now, reload }: Props) {
                     status={doseStatus(d, event, now)} event={event} byName={byName}
                     expiredWarning={med.cabinetItemId !== null && expiredIds.has(med.cabinetItemId)}
                     actions={{
-                      online,
+                      online: online && !pending.has(`${d.medicationId}-${d.scheduledFor}`),
                       canUndo: !!event && event.byMemberId === snap.me.id && canUndo(event.at, now),
                       onMark: (s) => void mark(d.medicationId, d.scheduledFor, s),
                       onUndo: () => event && void undo(event.id),
