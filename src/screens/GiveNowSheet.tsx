@@ -28,12 +28,15 @@ export function GiveNowSheet({ snap, api, now, onClose, reload }: Props) {
 
   const choices = useMemo<Choice[]>(() => {
     if (!child) return []
-    const meds = snap.medications.filter((m) => m.isPrn && m.childId === child.id && m.endedAt === null).map((m) => {
+    const prnMeds = snap.medications.filter((m) => m.isPrn && m.childId === child.id && m.endedAt === null)
+    // A cabinet item linked to one of these medicines is offered only as that medicine, so its limits always apply.
+    const linked = new Set(prnMeds.map((m) => m.cabinetItemId).filter((id) => id !== null))
+    const meds = prnMeds.map((m) => {
       const item = snap.cabinetItems.find((i) => i.id === m.cabinetItemId)
       return { medicationId: m.id, cabinetItemId: null, name: m.name, dose: m.dose, expired: !!item && isExpired(item, today),
         limits: { minIntervalMinutes: m.minIntervalMinutes, maxPerDay: m.maxPerDay } }
     })
-    const items = [...snap.cabinetItems].sort((a, b) => a.name.localeCompare(b.name, 'pl')).map((i) => ({
+    const items = snap.cabinetItems.filter((i) => !linked.has(i.id)).sort((a, b) => a.name.localeCompare(b.name, 'pl')).map((i) => ({
       medicationId: null, cabinetItemId: i.id, name: i.name, dose: '', expired: isExpired(i, today),
       limits: { minIntervalMinutes: null, maxPerDay: null },
     }))

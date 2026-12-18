@@ -78,3 +78,50 @@ test('the button is disabled without a connection', async () => {
   backend.setLive(false)
   expect(await screen.findByRole('button', { name: '💊 Podaj teraz' })).toBeDisabled()
 })
+
+async function fourDoses(nowIso: string) {
+  const f = await twoParents(nowIso)
+  const id = await f.mama.saveMedication({
+    childId: f.zosia.id, name: 'Nurofen', kind: 'lek', dose: '5 ml', note: null, cabinetItemId: null,
+    isPrn: true, minIntervalMinutes: 60, maxPerDay: 4, schedule: null,
+  })
+  for (const [api, at] of [[f.mama, '2026-12-18T01:00:00Z'], [f.tata, '2026-12-18T06:00:00Z'],
+    [f.mama, '2026-12-18T12:00:00Z'], [f.mama, '2026-12-18T18:00:00Z']] as const) {
+    await api.givePrn({ childId: f.zosia.id, medicationId: id, cabinetItemId: null, name: 'Nurofen', dose: '5 ml', givenAt: at })
+  }
+  const user = userEvent.setup()
+  render(<Main api={f.tata} now={f.now} />)
+  const sheet = await openSheet(user)
+  await user.click(within(sheet).getByRole('button', { name: /^Nurofen/ }))
+  await user.click(within(sheet).getByRole('button', { name: 'Zapisz' }))
+  return sheet
+}
+
+test('the daily maximum warns even when the interval has passed', async () => {
+  const sheet = await fourDoses('2026-12-18T21:00:00Z')
+  expect(within(sheet).getByText('W ciągu ostatnich 24 h podano już 4 z 4 dawek. Na pewno podać?')).toBeInTheDocument()
+  expect(within(sheet).queryByText(/Ostatnia dawka/)).not.toBeInTheDocument()
+})
+
+test('the interval and daily-maximum warnings show together', async () => {
+  const sheet = await fourDoses('2026-12-18T18:30:00Z')
+  expect(within(sheet).getByText(/Ostatnia dawka: 19:00 \(Mama\), 30 min temu/)).toBeInTheDocument()
+  expect(within(sheet).getByText(/podano już 4 z 4 dawek/)).toBeInTheDocument()
+})
+
+test('a cabinet item linked to an as-needed medicine is offered only as that medicine, so its limits apply', async () => {
+  const f = await twoParents('2026-12-18T03:10:00Z')
+  await f.mama.saveCabinetItem({ name: 'Nurofen syrop', expiresOn: '2027-06-01', tags: [], note: null })
+  const itemId = (await f.mama.loadAll()).cabinetItems[0].id
+  await f.mama.saveMedication({
+    childId: f.zosia.id, name: 'Nurofen', kind: 'lek', dose: '5 ml', note: null, cabinetItemId: itemId,
+    isPrn: true, minIntervalMinutes: 360, maxPerDay: 4, schedule: null,
+  })
+  await f.mama.saveCabinetItem({ name: 'Wapno', expiresOn: '2027-06-01', tags: [], note: null })
+  const user = userEvent.setup()
+  render(<Main api={f.tata} now={f.now} />)
+  const sheet = await openSheet(user)
+  expect(within(sheet).getByRole('button', { name: /^Nurofen$/ })).toBeInTheDocument()
+  expect(within(sheet).queryByRole('button', { name: /Nurofen syrop/ })).not.toBeInTheDocument()
+  expect(within(sheet).getByRole('button', { name: /Wapno/ })).toBeInTheDocument()
+})
