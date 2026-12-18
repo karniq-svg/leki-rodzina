@@ -2,7 +2,7 @@
 
 Aplikacja pomaga dwojgu rodzicom pilnować leków i suplementów dziecka. Oba telefony widzą to samo i od razu wiedzą, co zostało już podane.
 
-**Adres aplikacji:** `ADRES_APLIKACJI` (wpisany zostanie po uruchomieniu).
+**Adres aplikacji:** https://karniq-svg.github.io/leki-rodzina/
 
 ---
 
