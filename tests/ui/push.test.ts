@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'vitest'
-import { enablePush, pushState, urlBase64ToUint8Array } from '../../src/lib/push.ts'
+import { enablePush, pushState, resyncPush, urlBase64ToUint8Array } from '../../src/lib/push.ts'
 import { createFakeBackend } from '../../src/data/fakeApi.ts'
 import { stubPush, unstubPush } from './pushStubs.ts'
 
@@ -40,4 +40,19 @@ test('enablePush reports a refused permission and does not subscribe', async () 
   const { subscribe } = stubPush({ permission: 'default', grantOnRequest: 'denied' })
   expect(await enablePush(backend.client(), 'AQID')).toBe('denied')
   expect(subscribe).not.toHaveBeenCalled()
+})
+
+test('resyncPush re-saves an existing subscription (the server may have lost it) and does nothing otherwise', async () => {
+  const backend = createFakeBackend({ now: () => new Date('2026-12-18T12:00:00Z') })
+  const api = backend.client()
+  await api.sendCode('a@example.com')
+  await api.verifyCode('a@example.com', '123456')
+  await api.createFamily('Mama')
+  stubPush({ permission: 'default' })
+  await resyncPush(api)
+  expect(backend.store.subscriptions).toHaveLength(0)
+  unstubPush()
+  stubPush({ permission: 'granted', subscribed: true })
+  await resyncPush(api)
+  expect(backend.store.subscriptions).toHaveLength(1)
 })

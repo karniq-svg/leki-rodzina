@@ -38,3 +38,14 @@ export async function enablePush(api: FamilyApi, vapidPublicKey: string): Promis
   await api.savePushSubscription(sub.toJSON())
   return 'on'
 }
+
+/**
+ * If this phone already has a push subscription, save it again on the server (idempotent).
+ * The server may have lost it (a failed save, or an expired endpoint it removed) while the phone still shows "on".
+ */
+export async function resyncPush(api: FamilyApi): Promise<void> {
+  if (!supported() || Notification.permission !== 'granted') return
+  const reg = await navigator.serviceWorker.getRegistration()
+  const sub = await reg?.pushManager.getSubscription()
+  if (sub) await api.savePushSubscription(sub.toJSON())
+}

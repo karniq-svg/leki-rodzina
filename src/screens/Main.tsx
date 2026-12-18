@@ -7,6 +7,7 @@ import { useFamilyData } from '../data/useFamilyData.ts'
 import { useOnline } from '../data/useOnline.ts'
 import { Banner } from '../components/Banner.tsx'
 import { TabBar } from '../components/TabBar.tsx'
+import { resyncPush } from '../lib/push.ts'
 import { useRoute } from '../lib/route.ts'
 import { Cabinet } from './Cabinet.tsx'
 import { Calendar } from './Calendar.tsx'
@@ -28,6 +29,9 @@ export function Main({ api, now = realNow, onSignedOut = () => {} }: { api: Api;
     return () => clearInterval(t)
   }, [now])
   const current = now() > clock ? now() : clock
+
+  // Re-register this phone for reminders on every start, in case the server lost its subscription.
+  useEffect(() => { resyncPush(api).catch(() => {}) }, [api])
 
   // Number on the app icon: doses already late today and not marked.
   useEffect(() => {

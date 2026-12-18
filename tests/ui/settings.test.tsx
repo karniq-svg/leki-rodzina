@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { Main } from '../../src/screens/Main.tsx'
@@ -95,4 +95,12 @@ test('Today shows a banner while notifications are off and hides it when on', as
   await screen.findByText(/Dziś,/)
   await new Promise((r) => setTimeout(r, 20))
   expect(screen.queryByText(/Powiadomienia są wyłączone/)).not.toBeInTheDocument()
+})
+
+test('opening the app re-registers this phone for reminders, and Settings offers a refresh when they are on', async () => {
+  stubPush({ permission: 'granted', subscribed: true })
+  const { backend } = await setup()
+  await waitFor(() => expect(backend.store.subscriptions).toHaveLength(1))
+  expect(await screen.findByText('Powiadomienia na tym telefonie: włączone')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Odśwież powiadomienia' })).toBeEnabled()
 })

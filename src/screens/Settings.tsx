@@ -162,7 +162,7 @@ function Notifications({ api, vapidPublicKey }: { api: FamilyApi; vapidPublicKey
       <h3 id="set-push">Powiadomienia</h3>
       {state && <Banner kind={state === 'on' ? 'info' : 'warn'}>{PUSH_TEXT[state]}</Banner>}
       {(state === 'off' || state === 'on') && (
-        <button type="button" disabled={busy || state === 'on'} onClick={() => void enable()}>Włącz powiadomienia</button>
+        <button type="button" disabled={busy} onClick={() => void enable()}>{state === 'on' ? 'Odśwież powiadomienia' : 'Włącz powiadomienia'}</button>
       )}
       <button type="button" className="secondary" disabled={busy} onClick={() => void test()}>Wyślij próbne powiadomienie</button>
       {msg && <p role="status">{msg}</p>}
