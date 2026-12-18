@@ -39,20 +39,44 @@ describe('family and invites', () => {
     const kids = (await q(tata, 'select id from children')).rows
     expect(kids.map((r) => r.id)).toEqual([A.childId])
     const other = await createUser(c, 'x@example.com')
-    await expect(q(other, 'select join_family($1, $2)', [invite.code, 'Ktoś'])).rejects.toThrow('invalid_code')
+    expect((await q(other, 'select join_family($1, $2) as id', [invite.code, 'Ktoś'])).rows[0].id).toBeNull()
   })
 
   test('expired code is rejected', async () => {
     const { code } = (await q(A.userId, 'select * from create_invite()')).rows[0]
     await c.query("update invites set expires_at = now() - interval '1 minute'")
     const u = await createUser(c, 't@example.com')
-    await expect(q(u, 'select join_family($1, $2)', [code, 'Tata'])).rejects.toThrow('invalid_code')
+    expect((await q(u, 'select join_family($1, $2) as id', [code, 'Tata'])).rows[0].id).toBeNull()
   })
 
   test('a member of a family cannot join another', async () => {
     const B = await seedFamily(c, 'b@example.com', 'B')
     const { code } = (await q(B.userId, 'select * from create_invite()')).rows[0]
     await expect(q(A.userId, 'select join_family($1, $2)', [code, 'Mama'])).rejects.toThrow('already_member')
+  })
+
+  test('guessing codes is locked out after 5 wrong tries in an hour', async () => {
+    const { code } = (await q(A.userId, 'select * from create_invite()')).rows[0]
+    const u = await createUser(c, 'guess@example.com')
+    for (let i = 0; i < 5; i++) {
+      const wrong = String((Number(code) + 1 + i) % 1_000_000).padStart(6, '0')
+      expect((await q(u, 'select join_family($1, $2) as id', [wrong, 'X'])).rows[0].id).toBeNull()
+    }
+    await expect(q(u, 'select join_family($1, $2)', [code, 'X'])).rejects.toThrow('too_many_attempts')
+  })
+
+  test('a family has only one active invite code at a time', async () => {
+    const first = (await q(A.userId, 'select * from create_invite()')).rows[0].code
+    const second = (await q(A.userId, 'select * from create_invite()')).rows[0].code
+    const u = await createUser(c, 't@example.com')
+    if (first !== second) expect((await q(u, 'select join_family($1, $2) as id', [first, 'Tata'])).rows[0].id).toBeNull()
+    expect((await q(u, 'select join_family($1, $2) as id', [second, 'Tata'])).rows[0].id).toBe(A.familyId)
+  })
+
+  test('a code with spaces around it still works', async () => {
+    const { code } = (await q(A.userId, 'select * from create_invite()')).rows[0]
+    const u = await createUser(c, 't@example.com')
+    expect((await q(u, 'select join_family($1, $2) as id', [` ${code} `, 'Tata'])).rows[0].id).toBe(A.familyId)
   })
 
   test('only members can create invites', async () => {
@@ -110,6 +134,22 @@ describe('replace_schedule', () => {
   test("cannot change another family's medication", async () => {
     const B = await seedFamily(c, 'b@example.com', 'B')
     await expect(replace(B.userId, A.medicationId, ['08:00'])).rejects.toThrow('not_allowed')
+  })
+
+  test('an ended medication cannot get a new plan', async () => {
+    const med = await newMed(A.userId)
+    await replace(A.userId, med, ['08:00'])
+    await q(A.userId, 'select end_medication($1)', [med])
+    await expect(replace(A.userId, med, ['09:00'])).rejects.toThrow('not_allowed')
+  })
+
+  test('weekdays must be 1..7 and the end date not before the start', async () => {
+    const med = await newMed(A.userId)
+    await expect(q(A.userId, "select replace_schedule($1, '{08:00}', '{0,8}', '2026-12-18', null)", [med])).rejects.toThrow('invalid_weekdays')
+    await expect(q(A.userId, "select replace_schedule($1, '{08:00}', '{}', '2026-12-18', null)", [med])).rejects.toThrow('invalid_weekdays')
+    await expect(replace(A.userId, med, ['08:00'], '2026-12-18', '2026-12-17')).rejects.toThrow('invalid_dates')
+    await q(A.userId, "select replace_schedule($1, '{08:00}', '{1,3}', '2026-12-18', '2026-12-24')", [med])
+    expect((await openSchedules(med))[0].weekdays).toEqual([1, 3])
   })
 
   test('ending a medication closes its plan', async () => {
