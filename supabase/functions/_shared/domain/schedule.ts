@@ -11,6 +11,7 @@ function scheduleCovers(s: Schedule, date: ISODate): boolean {
 export function plannedDosesForDate(date: ISODate, meds: Medication[], schedules: Schedule[]): PlannedDose[] {
   const byId = new Map(meds.map((m) => [m.id, m]))
   const doses: PlannedDose[] = []
+  const seen = new Set<string>() // two wall-clock times can map to one instant on the spring-forward day
   for (const s of schedules) {
     const med = byId.get(s.medicationId)
     if (!med || med.isPrn || !scheduleCovers(s, date)) continue
@@ -18,11 +19,13 @@ export function plannedDosesForDate(date: ISODate, meds: Medication[], schedules
     const to = s.validTo === null ? Infinity : Date.parse(s.validTo)
     for (const time of s.times) {
       const at = zonedInstant(date, time).getTime()
-      if (at < from || at >= to) continue
+      const key = `${med.id}|${at}`
+      if (at < from || at >= to || seen.has(key)) continue
+      seen.add(key)
       doses.push({ medicationId: med.id, childId: med.childId, scheduledFor: new Date(at).toISOString(), localTime: time })
     }
   }
   return doses.sort((a, b) =>
-    a.scheduledFor === b.scheduledFor ? a.medicationId.localeCompare(b.medicationId) : a.scheduledFor < b.scheduledFor ? -1 : 1,
+    a.scheduledFor !== b.scheduledFor ? (a.scheduledFor < b.scheduledFor ? -1 : 1) : a.medicationId < b.medicationId ? -1 : a.medicationId > b.medicationId ? 1 : 0,
   )
 }

@@ -65,4 +65,19 @@ describe('plannedDosesForDate', () => {
     ])
     expect(doses.map((d) => [d.medicationId, d.localTime])).toEqual([['m2', '07:00'], ['m1', '20:00']])
   })
+
+  test('DST days: 08:00 stays 08:00 local on spring-forward and fall-back days', () => {
+    expect(plannedDosesForDate('2027-03-28', [med()], [sched()])[0].scheduledFor).toBe('2027-03-28T06:00:00.000Z')
+    expect(plannedDosesForDate('2027-10-31', [med()], [sched()])[0].scheduledFor).toBe('2027-10-31T07:00:00.000Z')
+  })
+
+  test('23:30 dose belongs to its local date', () => {
+    expect(plannedDosesForDate('2026-12-18', [med()], [sched({ times: ['23:30'] })])[0].scheduledFor)
+      .toBe('2026-12-18T22:30:00.000Z')
+  })
+
+  test('two times collapsing into one instant on spring-forward day give one dose', () => {
+    const doses = plannedDosesForDate('2027-03-28', [med()], [sched({ times: ['02:30', '03:30'] })])
+    expect(doses).toHaveLength(1)
+  })
 })
