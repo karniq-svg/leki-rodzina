@@ -8,6 +8,7 @@ import { useOnline } from '../data/useOnline.ts'
 import { Banner } from '../components/Banner.tsx'
 import { TabBar } from '../components/TabBar.tsx'
 import { useRoute } from '../lib/route.ts'
+import { Calendar } from './Calendar.tsx'
 import { Medications } from './Medications.tsx'
 import { Today } from './Today.tsx'
 
@@ -45,8 +46,9 @@ export function Main({ api, now = realNow }: { api: Api; now?: () => Date }) {
   return (
     <>
       {route === 'dzis' && <Today snap={snap} api={api} online={online} now={current} reload={reload} />}
+      {route === 'kalendarz' && <Calendar snap={snap} now={current} />}
       {route === 'leki' && <Medications snap={snap} api={api} now={current} reload={reload} />}
-      {route !== 'dzis' && route !== 'leki' && <main><p className="muted">{route}</p></main>}
+      {route !== 'dzis' && route !== 'leki' && route !== 'kalendarz' && <main><p className="muted">{route}</p></main>}
       <TabBar current={route} />
     </>
   )

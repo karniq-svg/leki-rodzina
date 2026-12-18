@@ -24,6 +24,7 @@ export function DoseRow({ time, med, status, event, byName, expiredWarning, acti
           {event.status === 'given' ? '✓ Podane' : 'Pominięte'} – {byName(event.byMemberId)} {fmtTime(event.at)}
         </p>
       )}
+      {status === 'missed' && !event && <p className="mark skipped">Pominięte – bez oznaczenia</p>}
       {expiredWarning && <p className="warn">⚠ Lek w apteczce jest przeterminowany</p>}
       {actions && !event && (
         <div className="row actions">

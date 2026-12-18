@@ -125,3 +125,14 @@ legend { font-weight: 600; color: var(--heading); margin-bottom: 6px; }
 .chip.selected { background: var(--primary); color: #fff; }
 .med-row { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
 .med-name { font-weight: 700; color: var(--heading); }
+.month-nav h2 { text-align: center; margin: 0; }
+.month { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 16px; }
+.month th { font-size: 0.8rem; color: var(--muted); font-weight: 600; padding: 4px 0; }
+.month td { padding: 2px; text-align: center; }
+.day { width: 100%; min-height: 48px; padding: 4px 0; background: transparent; color: var(--text); display: flex; flex-direction: column; align-items: center; gap: 3px; font-weight: 600; }
+.day.today { color: var(--primary); }
+.day.selected { background: var(--card); }
+.day-dot { width: 8px; height: 8px; border-radius: 50%; }
+.day-dot.ok { background: var(--ok); }
+.day-dot.missed { background: var(--bad); }
+.day-dot.planned { background: #b8c4ce; }
