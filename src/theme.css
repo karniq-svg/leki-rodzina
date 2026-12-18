@@ -136,3 +136,13 @@ legend { font-weight: 600; color: var(--heading); margin-bottom: 6px; }
 .day-dot.ok { background: var(--ok); }
 .day-dot.missed { background: var(--bad); }
 .day-dot.planned { background: #b8c4ce; }
+.item-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+.item-name { font-weight: 700; color: var(--heading); }
+.item-date.bad { color: var(--bad); }
+li.expired .item-row { box-shadow: inset 4px 0 0 var(--bad); }
+li.expired .item-name { color: var(--bad); }
+.item-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag-pill { background: #fff; color: var(--heading); border-radius: 999px; padding: 2px 10px; font-size: 0.8rem; font-weight: 600; }
+.tag { display: inline-flex; align-items: center; gap: 4px; padding-right: 4px; }
+.tag-remove { background: transparent; color: #fff; min-height: 32px; min-width: 32px; padding: 0 6px; }
+.tag-input { display: flex; flex-direction: column; gap: 8px; }

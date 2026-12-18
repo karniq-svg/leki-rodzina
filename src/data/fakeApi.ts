@@ -156,6 +156,8 @@ export function createFakeBackend(opts: { now?: () => Date } = {}): FakeBackend 
       },
       async deleteCabinetItem(itemId) {
         store.cabinetItems = store.cabinetItems.filter((x) => !(x.id === itemId && x.familyId === fam()))
+        // Mirrors the DB: medications.cabinet_item_id references cabinet_items on delete set null.
+        store.medications.filter((m) => m.cabinetItemId === itemId && m.familyId === fam()).forEach((m) => { m.cabinetItemId = null })
         notify()
       },
       async createInvite() {
