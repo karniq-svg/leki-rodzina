@@ -95,3 +95,17 @@ legend { font-weight: 600; color: var(--heading); margin-bottom: 6px; }
   background: none; color: var(--muted); font-size: 0.8rem; padding: 4px;
 }
 .tab.active { color: var(--primary); background: var(--card); }
+
+.child-block h3 { gap: 8px; font-size: 1.05rem; margin: 16px 0 8px; }
+.dose .time { font-size: 1.1rem; color: var(--heading); min-width: 52px; }
+.dose .actions { margin-top: 10px; }
+.dose .actions button { flex: 1; }
+.dose-late { box-shadow: inset 4px 0 0 var(--late); }
+.dose-given { box-shadow: inset 4px 0 0 var(--ok); }
+.dose-skipped, .dose-missed { box-shadow: inset 4px 0 0 var(--bad); }
+.pill { border-radius: 999px; padding: 2px 10px; font-size: 0.8rem; font-weight: 700; }
+.pill.late { background: #fdf0de; color: #8a4f00; }
+.mark { margin: 8px 0 0; font-weight: 600; }
+.mark.given { color: var(--ok); }
+.mark.skipped { color: var(--bad); }
+.warn { color: #8a4f00; font-weight: 600; margin: 8px 0 0; }
