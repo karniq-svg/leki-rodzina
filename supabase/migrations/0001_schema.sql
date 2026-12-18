@@ -199,14 +199,24 @@ create policy push_own on push_subscriptions for all to authenticated
 -- invites and sent_notifications: no policies, reachable only through functions / service role.
 
 -- ------------------------------------------------------------------ grants
-revoke all on all tables in schema public from anon;
-grant select, insert, update, delete on all tables in schema public to authenticated;
-revoke all on invites, sent_notifications from authenticated;
-revoke insert, delete on families, members from authenticated;
-revoke update on families, members from authenticated;
+-- Supabase grants ALL on new tables to anon and authenticated by default. Start from nothing
+-- and grant only what the app needs (row level security then limits which rows).
+revoke all on all tables in schema public from anon, authenticated;
+alter default privileges in schema public revoke all on tables from anon, authenticated;
+alter default privileges in schema public revoke all on functions from anon, authenticated, public;
+
+grant select on families, members, children, cabinet_items, medications, schedules,
+  dose_events, prn_doses, push_subscriptions to authenticated;
 grant update (display_name) on members to authenticated;
-revoke delete on children, medications, schedules from authenticated;
-revoke update on dose_events, prn_doses from authenticated;
-revoke insert, update, delete on schedules from authenticated;
+grant insert, update on children to authenticated;
+grant insert, update, delete on cabinet_items to authenticated;
+grant insert, update on medications to authenticated;
+-- who and when are always filled in by the database, never by the phone
+grant insert (medication_id, scheduled_for, status) on dose_events to authenticated;
+grant insert (child_id, medication_id, cabinet_item_id, name, dose, given_at) on prn_doses to authenticated;
+grant delete on dose_events, prn_doses to authenticated;
+grant insert (endpoint, p256dh, auth), delete on push_subscriptions to authenticated;
+
+revoke execute on function public.my_family_id(), public.my_member_id() from public, anon;
 grant execute on function public.my_family_id(), public.my_member_id() to authenticated;
 grant all on all tables in schema public to service_role;
