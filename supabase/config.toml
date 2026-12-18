@@ -1,0 +1,10 @@
+# Settings read by the Supabase CLI when deploying functions.
+project_id = "leki-rodzina"
+
+[functions.tick]
+# Called every minute by pg_cron with the x-tick-secret header, not with a user's login token.
+verify_jwt = false
+
+[functions.test-push]
+# Checks the caller's login itself (auth.getUser), so it does not depend on the gateway's token check.
+verify_jwt = false
