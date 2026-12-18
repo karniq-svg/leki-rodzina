@@ -1,9 +1,8 @@
 /// <reference lib="webworker" />
 import { cleanupOutdatedCaches, precacheAndRoute } from 'workbox-precaching'
+import { notificationOptions, type PushPayload as Payload } from './lib/notification.ts'
 
 declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: Array<{ url: string; revision: string | null }> }
-
-type Payload = { title: string; body: string; tag: string; url: string; badge: number }
 
 const ICON = "pwa-192x192.png"
 
@@ -22,7 +21,7 @@ self.addEventListener('push', (event) => {
   const nav = self.navigator as WorkerNavigator & { setAppBadge?: (n: number) => Promise<void>; clearAppBadge?: () => Promise<void> }
   const badge = p.badge > 0 ? nav.setAppBadge?.(p.badge) : nav.clearAppBadge?.()
   event.waitUntil(Promise.all([
-    self.registration.showNotification(p.title, { body: p.body, tag: p.tag, data: { url: p.url }, icon: ICON, badge: ICON }),
+    self.registration.showNotification(p.title, notificationOptions(p, ICON)),
     Promise.resolve(badge).catch(() => {}),
   ]))
 })
