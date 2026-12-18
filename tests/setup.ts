@@ -6,3 +6,4 @@ import { cleanup } from '@testing-library/react'
 process.env.TZ = 'UTC'
 
 afterEach(() => cleanup())
+afterEach(() => localStorage.clear())

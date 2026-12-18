@@ -99,3 +99,27 @@ test('"Podaj teraz" checks the latest doses before saving, even if the screen mi
   expect(await screen.findByText(/Ostatnia dawka: 04:00 \(Mama\), 10 min temu/)).toBeInTheDocument()
   expect((await f.mama.loadAll()).prnDoses).toHaveLength(1)
 })
+
+test('starting without a connection shows the last downloaded data, read-only, with the offline banner', async () => {
+  const { mama } = await twoParents('2026-12-18T07:30:00Z')
+  const first = render(<App api={mama} />)
+  await screen.findByText('08:00')
+  first.unmount()
+  const offline = () => Promise.reject(new Error('offline'))
+  const noNet = { ...mama, session: offline, myMember: offline, loadAll: offline,
+    subscribe: (_c: () => void, onStatus: (live: boolean) => void) => { onStatus(false); return () => {} } }
+  render(<App api={noNet} />)
+  expect(await screen.findByText('08:00')).toBeInTheDocument()
+  expect(screen.getByText('Brak połączenia – nie można teraz oznaczać dawek')).toBeInTheDocument()
+  expect(screen.getAllByRole('button', { name: 'Podane' })[0]).toBeDisabled()
+})
+
+test('signing out forgets the saved data on this phone', async () => {
+  const { mama } = await twoParents('2026-12-18T07:30:00Z')
+  window.location.hash = '#/ustawienia'
+  render(<App api={mama} />)
+  await userEvent.setup().click(await screen.findByRole('button', { name: 'Wyloguj' }))
+  expect(await screen.findByLabelText('Adres e-mail')).toBeInTheDocument()
+  expect(Object.keys(localStorage).filter((k) => k.startsWith('leki.'))).toEqual([])
+  window.location.hash = ''
+})

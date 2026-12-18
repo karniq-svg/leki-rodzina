@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { FamilyApi, FamilySnapshot } from './api.ts'
+import { loadSnapshot, saveSnapshot } from './snapshotCache.ts'
 
 type FamilyData = { snap: FamilySnapshot | null; live: boolean; error: boolean; reload: () => Promise<void> }
 
@@ -18,9 +19,13 @@ export function useFamilyData(api: FamilyApi): FamilyData {
     const mine = ++seq.current
     try {
       const s = await api.loadAll()
-      if (active.current && mine === seq.current) { setSnap(s); setError(false) }
+      if (active.current && mine === seq.current) { setSnap(s); setError(false); saveSnapshot(s) }
     } catch {
-      if (active.current && mine === seq.current) setError(true)
+      if (active.current && mine === seq.current) {
+        setError(true)
+        // No connection: fall back to the last downloaded data (shown read-only, as the channel is not live).
+        setSnap((cur) => cur ?? loadSnapshot())
+      }
     }
   }, [api])
 

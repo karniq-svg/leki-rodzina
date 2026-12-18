@@ -6,6 +6,7 @@ import { ChildrenEditor } from '../components/ChildrenEditor.tsx'
 import { localDate } from '@domain/time.ts'
 import { fmtDate, fmtTime } from '../lib/format.ts'
 import { enablePush, pushState, type PushState } from '../lib/push.ts'
+import { clearSnapshot } from '../data/snapshotCache.ts'
 
 type Props = {
   snap: FamilySnapshot
@@ -64,7 +65,7 @@ function Me({ snap, api, reload, onSignedOut }: Pick<Props, 'snap' | 'api' | 're
   }
   async function signOut() {
     setBusy(true)
-    try { await api.signOut(); onSignedOut() } catch { setMsg(FAIL); setBusy(false) }
+    try { await api.signOut(); clearSnapshot(); onSignedOut() } catch { setMsg(FAIL); setBusy(false) }
   }
   return (
     <section aria-labelledby="set-me">

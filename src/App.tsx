@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Banner } from './components/Banner.tsx'
 import type { Api } from './data/api.ts'
+import { loadSnapshot } from './data/snapshotCache.ts'
 import { go } from './lib/route.ts'
 import { isIos, isStandalone } from './lib/platform.ts'
 import { InstallGuide } from './screens/InstallGuide.tsx'
@@ -20,7 +21,7 @@ export default function App({ api }: { api: Api }) {
       if (!(await api.session())) return setStage('login')
       setStage((await api.myMember()) ? 'main' : 'onboarding')
     } catch {
-      setStage('error')
+      setStage(loadSnapshot() ? 'main' : 'error') // offline: show the last downloaded data
     }
   }, [api])
 
