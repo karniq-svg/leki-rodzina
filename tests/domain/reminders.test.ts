@@ -1,0 +1,114 @@
+import { describe, expect, test } from 'vitest'
+import { planNotifications, type FamilyTickData } from '@domain/reminders.ts'
+import type { DoseEvent, Medication, Schedule } from '@domain/types.ts'
+
+const med = (id: string, name: string, dose: string, childId = 'c1'): Medication => ({
+  id, childId, name, kind: 'lek', dose, note: null, cabinetItemId: null, isPrn: false,
+  minIntervalMinutes: null, maxPerDay: null, endedAt: null,
+})
+const daily = (medicationId: string, time: string): Schedule => ({
+  id: `s-${medicationId}`, medicationId, times: [time], weekdays: null, startDate: '2026-12-01', endDate: null,
+  validFrom: '2026-11-30T23:00:00.000Z', validTo: null,
+})
+const given = (medicationId: string, scheduledFor: string, at: string, by = 'mama', status: 'given' | 'skipped' = 'given'): DoseEvent =>
+  ({ id: `e-${medicationId}`, medicationId, scheduledFor, status, byMemberId: by, at })
+
+const T = '2026-12-18T13:00:00.000Z' // 14:00 in Warsaw
+const family = (o: Partial<FamilyTickData> = {}): FamilyTickData => ({
+  familyId: 'F',
+  members: [{ id: 'mama', userId: 'u1', displayName: 'Mama' }, { id: 'tata', userId: 'u2', displayName: 'Tata' }],
+  children: [{ id: 'c1', name: 'Zosia', color: '#2B8FD6' }],
+  medications: [med('m1', 'Antybiotyk', '5 ml'), med('m2', 'Witamina D', '1 kropla')],
+  schedules: [daily('m1', '14:00'), daily('m2', '14:00')],
+  events: [], prnDoses: [], cabinetItems: [],
+  ...o,
+})
+const at = (iso: string) => new Date(iso)
+
+describe('dose reminders', () => {
+  test('at dose time: one grouped notification to everyone', () => {
+    expect(planNotifications(family(), at('2026-12-18T13:00:30Z'))).toEqual([{
+      key: `dose:F:${T}:0`, familyId: 'F', recipientMemberIds: ['mama', 'tata'],
+      payload: {
+        title: '14:00 · Zosia', body: 'Zosia: Antybiotyk 5 ml\nZosia: Witamina D 1 kropla',
+        url: '#/dzis', tag: `dose-${T}`, badge: 2,
+      },
+    }])
+  })
+
+  test('after one dose is given: repeat only for the other, and tell the other parent', () => {
+    const f = family({ events: [given('m1', T, '2026-12-18T13:08:00.000Z')] })
+    const out = planNotifications(f, at('2026-12-18T13:15:10Z'))
+    expect(out).toHaveLength(2)
+    const repeat = out.find((n) => n.key.startsWith('dose:'))!
+    expect(repeat.key).toBe(`dose:F:${T}:1`)
+    expect(repeat.payload.title).toBe('Przypomnienie (1/3): 14:00 · Zosia')
+    expect(repeat.payload.body).toBe('Zosia: Witamina D 1 kropla')
+    expect(repeat.payload.badge).toBe(1)
+    const info = out.find((n) => n.key.startsWith('given:'))!
+    expect(info).toMatchObject({ key: 'given:e-m1', recipientMemberIds: ['tata'] })
+    expect(info.payload).toMatchObject({ title: '✓ Zosia · Antybiotyk 5 ml', body: 'Podane przez: Mama, 14:08', url: '#/dzis' })
+  })
+
+  test('skipped dose stops reminders and sends no "given" message', () => {
+    const f = family({ events: [given('m1', T, '2026-12-18T13:08:00.000Z', 'mama', 'skipped'), given('m2', T, '2026-12-18T13:08:00.000Z', 'mama', 'skipped')] })
+    expect(planNotifications(f, at('2026-12-18T13:15:10Z'))).toEqual([])
+  })
+
+  test('outside the 5-minute window nothing is sent', () => {
+    expect(planNotifications(family(), at('2026-12-18T13:20:00Z'))).toEqual([])
+  })
+
+  test('no fourth repeat', () => {
+    expect(planNotifications(family(), at('2026-12-18T13:45:30Z')).map((n) => n.key)).toEqual([`dose:F:${T}:3`])
+    expect(planNotifications(family(), at('2026-12-18T14:00:00Z'))).toEqual([])
+  })
+
+  test('resuming after downtime does not send a burst of old reminders', () => {
+    expect(planNotifications(family(), at('2026-12-18T13:40:00Z'))).toEqual([])
+  })
+
+  test('two children at the same time share one notification', () => {
+    const f = family({
+      children: [{ id: 'c1', name: 'Zosia', color: '#2B8FD6' }, { id: 'c2', name: 'Kuba', color: '#7CC4F2' }],
+      medications: [med('m1', 'Antybiotyk', '5 ml'), med('m3', 'Syrop', '10 ml', 'c2')],
+      schedules: [daily('m1', '14:00'), daily('m3', '14:00')],
+    })
+    const [n] = planNotifications(f, at('2026-12-18T13:01:00Z'))
+    expect(n.payload.title).toBe('14:00 · Zosia, Kuba')
+    expect(n.payload.body).toBe('Zosia: Antybiotyk 5 ml\nKuba: Syrop 10 ml')
+  })
+
+  test('repeat of a late-evening dose still arrives after midnight', () => {
+    const f = family({ medications: [med('m1', 'Antybiotyk', '5 ml')], schedules: [daily('m1', '23:50')] })
+    const out = planNotifications(f, at('2026-12-18T23:05:30Z')) // 00:05:30 local on the 19th
+    expect(out.map((n) => n.key)).toEqual(['dose:F:2026-12-18T22:50:00.000Z:1'])
+  })
+})
+
+describe('as-needed dose message', () => {
+  test('goes to everyone except the parent who gave it', () => {
+    const f = family({
+      schedules: [],
+      prnDoses: [{ id: 'p1', childId: 'c1', medicationId: null, cabinetItemId: 'box', name: 'Nurofen', dose: '5 ml',
+        givenAt: '2026-12-18T01:10:00.000Z', createdAt: '2026-12-18T01:12:00.000Z', byMemberId: 'tata' }],
+    })
+    expect(planNotifications(f, at('2026-12-18T01:14:00Z'))).toEqual([{
+      key: 'prn:p1', familyId: 'F', recipientMemberIds: ['mama'],
+      payload: { title: '💊 Zosia · Nurofen 5 ml', body: 'Podane doraźnie przez: Tata, 02:10', url: '#/dzis', tag: 'prn-p1', badge: 0 },
+    }])
+  })
+})
+
+describe('expiry message', () => {
+  const f = family({ schedules: [], cabinetItems: [{ id: 'i1', name: 'Nurofen (syrop)', expiresOn: '2026-12-18', tags: [], note: null }] })
+  test('not before 09:00 local', () => {
+    expect(planNotifications(f, at('2026-12-18T07:59:00Z'))).toEqual([])
+  })
+  test('from 09:00 local, to everyone', () => {
+    expect(planNotifications(f, at('2026-12-18T08:00:00Z'))).toEqual([{
+      key: 'expiry:i1:2026-12-18', familyId: 'F', recipientMemberIds: ['mama', 'tata'],
+      payload: { title: '⚠ Apteczka', body: 'Nurofen (syrop) traci dziś ważność', url: '#/apteczka', tag: 'expiry-i1', badge: 0 },
+    }])
+  })
+})

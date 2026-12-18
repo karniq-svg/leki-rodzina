@@ -1,0 +1,112 @@
+import { expiresToday } from './expiry.ts'
+import { plannedDosesForDate } from './schedule.ts'
+import { findEvent, lateCount } from './status.ts'
+import { addDays, localDate, localTime } from './time.ts'
+import type { CabinetItem, Child, DoseEvent, Medication, Member, PlannedDose, PrnDose, Schedule } from './types.ts'
+
+export type FamilyTickData = {
+  familyId: string
+  members: Member[]
+  children: Child[]
+  medications: Medication[]
+  schedules: Schedule[]
+  events: DoseEvent[] // events for recent doses plus events with `at` in the last 10 min
+  prnDoses: PrnDose[] // createdAt in the last 10 min
+  cabinetItems: CabinetItem[] // expiresOn === today
+}
+
+export type OutgoingNotification = {
+  key: string
+  familyId: string
+  recipientMemberIds: string[]
+  payload: { title: string; body: string; url: string; tag: string; badge: number }
+}
+
+export const REPEAT_MINUTES = 15
+export const MAX_REPEATS = 3
+export const SEND_WINDOW_MINUTES = 5
+export const EXPIRY_HOUR = '09:00'
+const RECENT_MINUTES = 10
+const MIN = 60_000
+
+/** Everything the family should be told at `now`. Duplicates are removed later by key. */
+export function planNotifications(f: FamilyTickData, now: Date): OutgoingNotification[] {
+  const today = localDate(now)
+  const t = now.getTime()
+  const childName = (id: string) => f.children.find((c) => c.id === id)?.name ?? '—'
+  const memberName = (id: string | null) => f.members.find((m) => m.id === id)?.displayName ?? '—'
+  const medById = new Map(f.medications.map((m) => [m.id, m]))
+  const everyone = f.members.map((m) => m.id)
+  const allExcept = (id: string | null) => everyone.filter((m) => m !== id)
+  const isRecent = (iso: string) => t - Date.parse(iso) >= 0 && t - Date.parse(iso) < RECENT_MINUTES * MIN
+
+  const badge = lateCount(plannedDosesForDate(today, f.medications, f.schedules), f.events, now)
+  const out: OutgoingNotification[] = []
+
+  // 1. Reminders for unmarked doses (yesterday's too: a 23:50 dose repeats after midnight).
+  const recent = [addDays(today, -1), today].flatMap((d) => plannedDosesForDate(d, f.medications, f.schedules))
+  const groups = new Map<string, { n: number; scheduledFor: string; doses: PlannedDose[] }>()
+  for (const dose of recent) {
+    if (findEvent(dose, f.events)) continue
+    const since = t - Date.parse(dose.scheduledFor)
+    if (since < 0) continue
+    const n = Math.floor(since / (REPEAT_MINUTES * MIN))
+    if (n > MAX_REPEATS || since - n * REPEAT_MINUTES * MIN >= SEND_WINDOW_MINUTES * MIN) continue
+    const key = `dose:${f.familyId}:${dose.scheduledFor}:${n}`
+    const g = groups.get(key) ?? { n, scheduledFor: dose.scheduledFor, doses: [] }
+    g.doses.push(dose)
+    groups.set(key, g)
+  }
+  for (const [key, g] of groups) {
+    const names = [...new Set(g.doses.map((d) => childName(d.childId)))].join(', ')
+    const prefix = g.n > 0 ? `Przypomnienie (${g.n}/${MAX_REPEATS}): ` : ''
+    const body = g.doses.map((d) => {
+      const m = medById.get(d.medicationId)!
+      return `${childName(d.childId)}: ${m.name} ${m.dose}`
+    }).join('\n')
+    out.push({
+      key, familyId: f.familyId, recipientMemberIds: everyone,
+      payload: { title: `${prefix}${localTime(new Date(g.scheduledFor))} · ${names}`, body, url: '#/dzis', tag: `dose-${g.scheduledFor}`, badge },
+    })
+  }
+
+  // 2. "Given" messages for scheduled doses.
+  for (const e of f.events) {
+    const m = medById.get(e.medicationId)
+    if (e.status !== 'given' || !m || !isRecent(e.at)) continue
+    out.push({
+      key: `given:${e.id}`, familyId: f.familyId, recipientMemberIds: allExcept(e.byMemberId),
+      payload: {
+        title: `✓ ${childName(m.childId)} · ${m.name} ${m.dose}`,
+        body: `Podane przez: ${memberName(e.byMemberId)}, ${localTime(new Date(e.at))}`,
+        url: '#/dzis', tag: `given-${e.id}`, badge,
+      },
+    })
+  }
+
+  // 3. As-needed doses.
+  for (const p of f.prnDoses) {
+    if (!isRecent(p.createdAt)) continue
+    out.push({
+      key: `prn:${p.id}`, familyId: f.familyId, recipientMemberIds: allExcept(p.byMemberId),
+      payload: {
+        title: `💊 ${childName(p.childId)} · ${p.name} ${p.dose}`,
+        body: `Podane doraźnie przez: ${memberName(p.byMemberId)}, ${localTime(new Date(p.givenAt))}`,
+        url: '#/dzis', tag: `prn-${p.id}`, badge,
+      },
+    })
+  }
+
+  // 4. Cabinet items expiring today, from 09:00 local.
+  if (localTime(now) >= EXPIRY_HOUR) {
+    for (const item of f.cabinetItems) {
+      if (!expiresToday(item, today)) continue
+      out.push({
+        key: `expiry:${item.id}:${item.expiresOn}`, familyId: f.familyId, recipientMemberIds: everyone,
+        payload: { title: '⚠ Apteczka', body: `${item.name} traci dziś ważność`, url: '#/apteczka', tag: `expiry-${item.id}`, badge },
+      })
+    }
+  }
+
+  return out.filter((n) => n.recipientMemberIds.length > 0)
+}
