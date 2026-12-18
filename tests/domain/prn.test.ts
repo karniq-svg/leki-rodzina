@@ -61,4 +61,9 @@ describe('formatRemaining', () => {
     expect(formatRemaining(45 * 60000)).toBe('45 min')
     expect(formatRemaining(60 * 60000)).toBe('1 h')
   })
+  test('rounds up, so a remaining wait never shows as 0 min', () => {
+    expect(formatRemaining(30_000)).toBe('1 min')
+    expect(formatRemaining(59 * 60000 + 1)).toBe('1 h')
+    expect(formatRemaining(0)).toBe('0 min')
+  })
 })

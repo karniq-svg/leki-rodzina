@@ -40,9 +40,9 @@ export function sameMedicine(d: PrnDose, medicationId: string | null, cabinetIte
   return medicationId !== null ? d.medicationId === medicationId : d.cabinetItemId === cabinetItemId
 }
 
-/** '3 h 50 min', '45 min', '1 h' (rounded down to whole minutes). */
+/** '3 h 50 min', '45 min', '1 h' (rounded up, so a wait never reads as 0 min). */
 export function formatRemaining(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / MIN))
+  const total = Math.max(0, Math.ceil(ms / MIN))
   const h = Math.floor(total / 60)
   const m = total % 60
   if (h === 0) return `${m} min`
