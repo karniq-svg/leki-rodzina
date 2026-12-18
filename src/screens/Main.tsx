@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { plannedDosesForDate } from '@domain/schedule.ts'
-import { lateCount } from '@domain/status.ts'
+import { carriedOverDoses, plannedDosesForDate } from '@domain/schedule.ts'
+import { findEvent, lateCount } from '@domain/status.ts'
 import { localDate } from '@domain/time.ts'
 import type { Api } from '../data/api.ts'
 import { useFamilyData } from '../data/useFamilyData.ts'
@@ -33,7 +33,8 @@ export function Main({ api, now = realNow, onSignedOut = () => {} }: { api: Api;
   useEffect(() => {
     if (!snap) return
     const nav = navigator as Navigator & { setAppBadge?: (n: number) => Promise<void>; clearAppBadge?: () => Promise<void> }
-    const n = lateCount(plannedDosesForDate(localDate(current), snap.medications, snap.schedules), snap.events, current)
+    const carried = carriedOverDoses(current, snap.medications, snap.schedules).filter((d) => !findEvent(d, snap.events))
+    const n = carried.length + lateCount(plannedDosesForDate(localDate(current), snap.medications, snap.schedules), snap.events, current)
     if (n > 0) nav.setAppBadge?.(n).catch(() => {})
     else nav.clearAppBadge?.().catch(() => {})
   }, [snap, current])

@@ -95,3 +95,21 @@ test('a quick double tap records the dose once, without a confusing message', as
   expect(await screen.findByText('✓ Podane – Mama 14:30')).toBeInTheDocument()
   expect(screen.queryByText(/Ta dawka została już/)).not.toBeInTheDocument()
 })
+
+test('after midnight a late-evening dose from yesterday can still be marked on Today', async () => {
+  const f = await twoParents('2026-12-18T21:00:00Z')
+  const id = await f.mama.saveMedication({
+    childId: f.zosia.id, name: 'Syrop', kind: 'lek', dose: '5 ml', note: null, cabinetItemId: null,
+    isPrn: false, minIntervalMinutes: null, maxPerDay: null,
+    schedule: { times: ['23:30'], weekdays: null, startDate: '2026-12-18', endDate: null },
+  })
+  f.setNow('2026-12-18T23:05:00Z') // 00:05 on 19.12
+  const user = userEvent.setup()
+  render(<Main api={f.tata} now={f.now} />)
+  const row = (await screen.findByText('wczoraj 23:30')).closest('li') as HTMLElement
+  expect(within(row).getByText('Syrop')).toBeInTheDocument()
+  expect(screen.queryByText('wczoraj 20:00')).not.toBeInTheDocument() // more than 4 h ago
+  await user.click(within(row).getByRole('button', { name: 'Podane' }))
+  expect((await f.mama.loadAll()).events.find((e) => e.medicationId === id)?.scheduledFor).toBe('2026-12-18T22:30:00.000Z')
+  expect(await within(row).findByText(/✓ Podane – Tata/)).toBeInTheDocument()
+})

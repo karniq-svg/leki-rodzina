@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { isExpired } from '@domain/expiry.ts'
 import { formatRemaining, prnCheck, sameMedicine } from '@domain/prn.ts'
-import { plannedDosesForDate } from '@domain/schedule.ts'
+import { carriedOverDoses, plannedDosesForDate } from '@domain/schedule.ts'
 import { canUndo, doseStatus, findEvent } from '@domain/status.ts'
 import { localDate } from '@domain/time.ts'
 import { Banner } from '../components/Banner.tsx'
@@ -30,7 +30,9 @@ export function Today({ snap, api, online, now, reload }: Props) {
     return n
   })
   const today = localDate(now)
-  const doses = plannedDosesForDate(today, snap.medications, snap.schedules)
+  // Yesterday's late-evening doses stay here for a few hours after midnight, so they can still be marked.
+  const carried = new Set(carriedOverDoses(now, snap.medications, snap.schedules).map((d) => `${d.medicationId}-${d.scheduledFor}`))
+  const doses = [...carriedOverDoses(now, snap.medications, snap.schedules), ...plannedDosesForDate(today, snap.medications, snap.schedules)]
   const medById = new Map(snap.medications.map((m) => [m.id, m]))
   const byName = (id: string | null) => snap.members.find((m) => m.id === id)?.displayName ?? '—'
   const expiredItems = snap.cabinetItems.filter((i) => isExpired(i, today))
@@ -78,9 +80,11 @@ export function Today({ snap, api, online, now, reload }: Props) {
               {mine.map((d) => {
                 const med = medById.get(d.medicationId)!
                 const event = findEvent(d, snap.events)
+                const fromYesterday = carried.has(`${d.medicationId}-${d.scheduledFor}`)
+                const status = doseStatus(d, event, now)
                 return (
-                  <DoseRow key={`${d.medicationId}-${d.scheduledFor}`} time={d.localTime} med={med}
-                    status={doseStatus(d, event, now)} event={event} byName={byName}
+                  <DoseRow key={`${d.medicationId}-${d.scheduledFor}`} time={fromYesterday ? `wczoraj ${d.localTime}` : d.localTime} med={med}
+                    status={fromYesterday && status === 'missed' ? 'late' : status} event={event} byName={byName}
                     expiredWarning={med.cabinetItemId !== null && expiredIds.has(med.cabinetItemId)}
                     actions={{
                       online: online && !pending.has(`${d.medicationId}-${d.scheduledFor}`),

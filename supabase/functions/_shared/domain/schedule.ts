@@ -1,4 +1,4 @@
-import { isoWeekday, zonedInstant } from './time.ts'
+import { addDays, isoWeekday, localDate, zonedInstant } from './time.ts'
 import type { ISODate, Medication, PlannedDose, Schedule } from './types.ts'
 
 function scheduleCovers(s: Schedule, date: ISODate): boolean {
@@ -28,4 +28,14 @@ export function plannedDosesForDate(date: ISODate, meds: Medication[], schedules
   return doses.sort((a, b) =>
     a.scheduledFor !== b.scheduledFor ? (a.scheduledFor < b.scheduledFor ? -1 : 1) : a.medicationId < b.medicationId ? -1 : a.medicationId > b.medicationId ? 1 : 0,
   )
+}
+
+/** How long after midnight yesterday's doses stay on „Dziś”, so a late-evening dose can still be marked. */
+export const CARRY_OVER_HOURS = 4
+
+/** Yesterday's planned doses scheduled within the last CARRY_OVER_HOURS. */
+export function carriedOverDoses(now: Date, meds: Medication[], schedules: Schedule[]): PlannedDose[] {
+  const yesterday = addDays(localDate(now), -1)
+  return plannedDosesForDate(yesterday, meds, schedules)
+    .filter((d) => now.getTime() - Date.parse(d.scheduledFor) <= CARRY_OVER_HOURS * 3_600_000)
 }

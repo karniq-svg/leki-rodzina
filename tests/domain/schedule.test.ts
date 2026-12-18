@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { plannedDosesForDate } from '@domain/schedule.ts'
+import { carriedOverDoses, plannedDosesForDate } from '@domain/schedule.ts'
 import { startOfLocalDay } from '@domain/time.ts'
 import type { Medication, Schedule } from '@domain/types.ts'
 
@@ -79,5 +79,21 @@ describe('plannedDosesForDate', () => {
   test('two times collapsing into one instant on spring-forward day give one dose', () => {
     const doses = plannedDosesForDate('2027-03-28', [med()], [sched({ times: ['02:30', '03:30'] })])
     expect(doses).toHaveLength(1)
+  })
+})
+
+describe('carriedOverDoses', () => {
+  const med = { id: 'm1', childId: 'c1', name: 'Syrop', kind: 'lek' as const, dose: '5 ml', note: null, cabinetItemId: null,
+    isPrn: false, minIntervalMinutes: null, maxPerDay: null, endedAt: null }
+  const sched = { id: 's1', medicationId: 'm1', times: ['20:00', '23:30'], weekdays: null, startDate: '2026-12-01', endDate: null,
+    validFrom: '2026-11-30T23:00:00.000Z', validTo: null }
+
+  test('after midnight keeps yesterday\'s doses from the last 4 hours', () => {
+    const now = new Date('2026-12-18T23:05:00Z') // 00:05 on 19.12 in Warsaw
+    expect(carriedOverDoses(now, [med], [sched]).map((d) => d.localTime)).toEqual(['23:30'])
+  })
+
+  test('drops them once 4 hours have passed', () => {
+    expect(carriedOverDoses(new Date('2026-12-19T02:31:00Z'), [med], [sched])).toEqual([])
   })
 })
