@@ -37,7 +37,7 @@ Kod wysyła Supabase z Twojej skrzynki Gmail (Supabase → Authentication → Em
 - **Kolejna osoba** (może ich być więcej niż dwie): instaluje aplikację, loguje się swoim e-mailem, wybiera **Mam kod zaproszenia** i wpisuje kod.
 - Nowy kod zawsze możesz utworzyć w **Ustawieniach (⚙️) → Rodzina → Utwórz kod zaproszenia**.
 
-## 4. Powiadomienia – włącz na obu telefonach
+## 4. Powiadomienia – włącz na każdym telefonie
 1. Wejdź w **Ustawienia (⚙️) → Powiadomienia** i stuknij **Włącz powiadomienia**. Telefon zapyta o zgodę: wybierz **Zezwól**.
 2. Stuknij **Wyślij próbne powiadomienie**. Po kilku sekundach powinno przyjść „Próbne powiadomienie”.
 3. Na ekranie **Dziś** zniknie wtedy niebieski napis „Powiadomienia są wyłączone na tym telefonie”.
@@ -46,6 +46,8 @@ Jakie powiadomienia przychodzą:
 - **o godzinie dawki** do wszystkich telefonów w rodzinie; jeśli nikt jej nie oznaczy, przypomnienie wraca co 15 minut, najwyżej 3 razy;
 - **„Podane przez: …”**, gdy ktoś inny z rodziny poda lek (planowy lub doraźny);
 - **„⚠ Apteczka”** o 9:00 w dniu, w którym lek traci ważność.
+
+**Każdy wybiera dla siebie**, o czym dostaje powiadomienia: w **Ustawieniach → Powiadomienia** odznacz domowników, o których lekach nie chcesz wiadomości, i rodzaje powiadomień, których nie potrzebujesz. Zmiana zapisuje się od razu, obowiązuje na wszystkich Twoich telefonach i nie zmienia nic u innych. Nowo dodany domownik jest od razu zaznaczony u wszystkich. Ekran „Dziś” i kalendarz dalej pokazują leki wszystkich.
 
 ## 5. Codzienne używanie
 - **Dziś:** lista dzisiejszych dawek. Stuknij **Podane** albo **Pomiń**. Przez 10 minut możesz to **Cofnąć**, gdy stuknięcie było pomyłką.

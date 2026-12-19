@@ -177,6 +177,12 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
       const m = await member()
       must(await db.from('members').update({ display_name: displayName.trim() }).eq('id', m.id))
     },
+    async saveMyNotifyPrefs(p) {
+      const m = await member()
+      must(await db.from('members').update({
+        muted_child_ids: p.mutedChildIds, notify_due: p.due, notify_given: p.given, notify_expiry: p.expiry,
+      }).eq('id', m.id))
+    },
     async savePushSubscription(sub) {
       await rpc('save_push_subscription', { p_endpoint: sub.endpoint, p_p256dh: sub.keys?.p256dh, p_auth: sub.keys?.auth })
     },

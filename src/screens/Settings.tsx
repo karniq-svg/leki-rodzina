@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Member } from '@domain/types.ts'
+import { DEFAULT_PREFS, type Member, type NotifyPrefs } from '@domain/types.ts'
 import type { FamilyApi, FamilySnapshot } from '../data/api.ts'
 import { Banner } from '../components/Banner.tsx'
 import { ChildrenEditor } from '../components/ChildrenEditor.tsx'
@@ -36,6 +36,7 @@ export function Settings({ snap, api, reload, onSignedOut, vapidPublicKey = impo
         <ChildrenEditor children={snap.children} onSave={async (c) => { await api.saveChild(c); await reload() }} />
       </section>
       <Notifications api={api} vapidPublicKey={vapidPublicKey} />
+      <NotifyPrefsEditor snap={snap} api={api} reload={reload} />
       <section aria-labelledby="set-install">
         <h3 id="set-install">Jak dodać do ekranu początkowego</h3>
         <h3>iPhone (Safari)</h3>
@@ -167,6 +168,60 @@ function Notifications({ api, vapidPublicKey }: { api: FamilyApi; vapidPublicKey
       )}
       <button type="button" className="secondary" disabled={busy} onClick={() => void test()}>Wyślij próbne powiadomienie</button>
       {msg && <p role="status">{msg}</p>}
+    </section>
+  )
+}
+
+const KINDS: { key: 'due' | 'given' | 'expiry'; label: string }[] = [
+  { key: 'due', label: 'Pora dawki (i powtórki co 15 min)' },
+  { key: 'given', label: 'Podane przez inne osoby' },
+  { key: 'expiry', label: 'Apteczka – koniec ważności' },
+]
+
+/** What this person is notified about. Saved at once; a failed save puts the box back. */
+function NotifyPrefsEditor({ snap, api, reload }: Pick<Props, 'snap' | 'api' | 'reload'>) {
+  const saved = snap.me.prefs ?? DEFAULT_PREFS
+  const [prefs, setPrefs] = useState<NotifyPrefs>(saved)
+  const [error, setError] = useState('')
+  const savedKey = JSON.stringify(saved)
+  useEffect(() => { setPrefs(JSON.parse(savedKey) as NotifyPrefs) }, [savedKey])
+
+  async function change(next: NotifyPrefs) {
+    const before = prefs
+    setPrefs(next)
+    setError('')
+    try {
+      await api.saveMyNotifyPrefs(next)
+      await reload()
+    } catch {
+      setPrefs(before)
+      setError(FAIL)
+    }
+  }
+  const toggleChild = (id: string) => void change({
+    ...prefs,
+    mutedChildIds: prefs.mutedChildIds.includes(id) ? prefs.mutedChildIds.filter((x) => x !== id) : [...prefs.mutedChildIds, id],
+  })
+
+  return (
+    <section aria-label="Ustawienia powiadomień">
+      <fieldset>
+        <legend>Powiadamiaj mnie o lekach:</legend>
+        {snap.children.map((c) => (
+          <label key={c.id} className="check">
+            <input type="checkbox" checked={!prefs.mutedChildIds.includes(c.id)} onChange={() => toggleChild(c.id)} /> {c.name}
+          </label>
+        ))}
+      </fieldset>
+      <fieldset>
+        <legend>Rodzaje powiadomień:</legend>
+        {KINDS.map((k) => (
+          <label key={k.key} className="check">
+            <input type="checkbox" checked={prefs[k.key]} onChange={() => void change({ ...prefs, [k.key]: !prefs[k.key] })} /> {k.label}
+          </label>
+        ))}
+      </fieldset>
+      {error && <p className="error" role="alert">{error}</p>}
     </section>
   )
 }

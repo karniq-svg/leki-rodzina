@@ -105,3 +105,39 @@ test('opening the app re-registers this phone for reminders, and Settings offers
   expect(screen.getByRole('button', { name: 'Odśwież powiadomienia' })).toBeEnabled()
 })
 
+
+test('notification preferences list every household member and three kinds, all on by default', async () => {
+  await setup()
+  const who = screen.getByRole('group', { name: 'Powiadamiaj mnie o lekach:' })
+  expect(within(who).getByRole('checkbox', { name: 'Zosia' })).toBeChecked()
+  const kinds = screen.getByRole('group', { name: 'Rodzaje powiadomień:' })
+  for (const k of ['Pora dawki (i powtórki co 15 min)', 'Podane przez inne osoby', 'Apteczka – koniec ważności']) {
+    expect(within(kinds).getByRole('checkbox', { name: k })).toBeChecked()
+  }
+})
+
+test('unticking a household member saves it as muted and survives reload', async () => {
+  const { user, backend } = await setup()
+  await user.click(screen.getByRole('checkbox', { name: 'Zosia' }))
+  await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Zosia' })).not.toBeChecked())
+  const tata = backend.store.members.find((m) => m.displayName === 'Tata')!
+  const zosia = backend.store.children.find((c) => c.name === 'Zosia')!
+  expect(tata.prefs?.mutedChildIds).toEqual([zosia.id])
+  const mama = backend.store.members.find((m) => m.displayName === 'Mama')!
+  expect(mama.prefs?.mutedChildIds ?? []).toEqual([])
+})
+
+test('unticking a kind saves it', async () => {
+  const { user, backend } = await setup()
+  await user.click(screen.getByRole('checkbox', { name: 'Podane przez inne osoby' }))
+  await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Podane przez inne osoby' })).not.toBeChecked())
+  expect(backend.store.members.find((m) => m.displayName === 'Tata')!.prefs).toEqual({ mutedChildIds: [], due: true, given: false, expiry: true })
+})
+
+test('a failed save restores the checkbox and shows the error', async () => {
+  const { user, tata } = await setup()
+  vi.spyOn(tata, 'saveMyNotifyPrefs').mockRejectedValueOnce(new Error('offline'))
+  await user.click(screen.getByRole('checkbox', { name: 'Apteczka – koniec ważności' }))
+  expect(await screen.findByText('Nie udało się. Sprawdź połączenie i spróbuj ponownie.')).toBeInTheDocument()
+  expect(screen.getByRole('checkbox', { name: 'Apteczka – koniec ważności' })).toBeChecked()
+})

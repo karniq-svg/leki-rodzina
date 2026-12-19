@@ -1,4 +1,4 @@
-import type { CabinetItem, Child, DoseEvent, HHMM, ISODate, Medication, Member, PrnDose, Schedule } from '@domain/types.ts'
+import type { CabinetItem, Child, DoseEvent, HHMM, ISODate, Medication, Member, NotifyPrefs, PrnDose, Schedule } from '@domain/types.ts'
 
 export type FamilySnapshot = {
   me: Member
@@ -45,6 +45,7 @@ export interface FamilyApi {
   createInvite(): Promise<{ code: string; expiresAt: string }>
   removeMember(id: string): Promise<void>
   renameMe(displayName: string): Promise<void>
+  saveMyNotifyPrefs(p: NotifyPrefs): Promise<void> // own row only
   savePushSubscription(sub: PushSubscriptionJSON): Promise<void>
   sendTestPush(): Promise<number>
 }

@@ -81,7 +81,7 @@ export function createFakeBackend(opts: { now?: () => Date } = {}): FakeBackend 
         if (!m) throw new Error('not_allowed')
         const clone = <T>(v: T): T => structuredClone(v)
         return clone({
-          me: { id: m.id, userId: m.userId, displayName: m.displayName },
+          me: { id: m.id, userId: m.userId, displayName: m.displayName, ...(m.prefs ? { prefs: m.prefs } : {}) },
           members: mine(store.members).map(({ familyId: _f, ...r }) => r),
           children: mine(store.children).map(strip),
           medications: mine(store.medications).map(strip),
@@ -179,6 +179,12 @@ export function createFakeBackend(opts: { now?: () => Date } = {}): FakeBackend 
         for (const e of store.events) if (e.byMemberId === memberId) e.byMemberId = null
         for (const p of store.prnDoses) if (p.byMemberId === memberId) p.byMemberId = null
         store.subscriptions = store.subscriptions.filter((s) => s.memberId !== memberId)
+        notify()
+      },
+      async saveMyNotifyPrefs(p) {
+        const m = me()
+        if (!m) throw new Error('not_allowed')
+        m.prefs = structuredClone(p)
         notify()
       },
       async renameMe(displayName) {
