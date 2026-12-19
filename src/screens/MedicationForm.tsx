@@ -131,8 +131,8 @@ export function MedicationForm({ snap, api, today, medication: med, schedule: sc
         </label>
         <fieldset className="chips">
           <legend>Rodzaj</legend>
-          <label><input type="radio" name="kind" checked={kind === 'lek'} onChange={() => setKind('lek')} /> Lek</label>
-          <label><input type="radio" name="kind" checked={kind === 'suplement'} onChange={() => setKind('suplement')} /> Suplement</label>
+          <label className="check"><input type="radio" name="kind" checked={kind === 'lek'} onChange={() => setKind('lek')} /> Lek</label>
+          <label className="check"><input type="radio" name="kind" checked={kind === 'suplement'} onChange={() => setKind('suplement')} /> Suplement</label>
         </fieldset>
         <label>Dawka
           <input value={dose} onChange={(e) => setDose(e.target.value)} placeholder="np. 5 ml" />
@@ -140,7 +140,7 @@ export function MedicationForm({ snap, api, today, medication: med, schedule: sc
         <div className="chips">
           {UNITS.map((u) => <button key={u} type="button" className="chip" onClick={() => addUnit(u)}>{u}</button>)}
         </div>
-        <label className="row">
+        <label className="check">
           <input type="checkbox" checked={isPrn} onChange={(e) => setIsPrn(e.target.checked)} /> W razie potrzeby (doraźnie)
         </label>
 
@@ -171,10 +171,10 @@ export function MedicationForm({ snap, api, today, medication: med, schedule: sc
             </fieldset>
             <fieldset className="chips">
               <legend>Dni</legend>
-              <label><input type="radio" name="days" checked={!someDays} onChange={() => setSomeDays(false)} /> Codziennie</label>
-              <label><input type="radio" name="days" checked={someDays} onChange={() => setSomeDays(true)} /> Wybrane dni</label>
+              <label className="check"><input type="radio" name="days" checked={!someDays} onChange={() => setSomeDays(false)} /> Codziennie</label>
+              <label className="check"><input type="radio" name="days" checked={someDays} onChange={() => setSomeDays(true)} /> Wybrane dni</label>
               {someDays && WEEKDAYS.map((d, i) => (
-                <label key={d}><input type="checkbox" checked={weekdays.includes(i + 1)} onChange={() => toggleDay(i + 1)} /> {d}</label>
+                <label key={d} className="check"><input type="checkbox" checked={weekdays.includes(i + 1)} onChange={() => toggleDay(i + 1)} /> {d}</label>
               ))}
             </fieldset>
             <label>Od
