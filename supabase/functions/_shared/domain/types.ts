@@ -1,7 +1,11 @@
 export type ISODate = string // 'YYYY-MM-DD', a Europe/Warsaw local date
 export type HHMM = string // '08:00'
 
-export type Member = { id: string; userId: string; displayName: string }
+/** What one person wants to be notified about. Missing on a Member = everything on. */
+export type NotifyPrefs = { mutedChildIds: string[]; due: boolean; given: boolean; expiry: boolean }
+export const DEFAULT_PREFS: NotifyPrefs = { mutedChildIds: [], due: true, given: true, expiry: true }
+
+export type Member = { id: string; userId: string; displayName: string; prefs?: NotifyPrefs }
 export type Child = { id: string; name: string; color: string }
 
 export type Medication = {

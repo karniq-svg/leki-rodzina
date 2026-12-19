@@ -39,7 +39,7 @@ describe('runTick', () => {
   })
 
   test('an already-claimed notification is not sent again', async () => {
-    const { deps, log } = fakeDeps([{ data: data(), subscriptions: [sub('s-mama', 'mama')] }], { claimed: new Set([`dose:F:${T}:0`]) })
+    const { deps, log } = fakeDeps([{ data: data(), subscriptions: [sub('s-mama', 'mama')] }], { claimed: new Set([`dose:F:${T}:0:mama`]) })
     expect(await runTick(deps, now)).toEqual({ sent: 0, skipped: 1, removed: 0 })
     expect(log.sent).toEqual([])
   })

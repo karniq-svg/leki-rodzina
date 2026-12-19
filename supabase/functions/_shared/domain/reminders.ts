@@ -2,7 +2,7 @@ import { expiresToday } from './expiry.ts'
 import { plannedDosesForDate } from './schedule.ts'
 import { findEvent, lateCount } from './status.ts'
 import { addDays, localDate, localTime } from './time.ts'
-import type { CabinetItem, Child, DoseEvent, Medication, Member, PlannedDose, PrnDose, Schedule } from './types.ts'
+import { DEFAULT_PREFS, type CabinetItem, type Child, type DoseEvent, type Medication, type Member, type NotifyPrefs, type PlannedDose, type PrnDose, type Schedule } from './types.ts'
 
 export type FamilyTickData = {
   familyId: string
@@ -40,6 +40,8 @@ export function planNotifications(f: FamilyTickData, now: Date): OutgoingNotific
   const medById = new Map(f.medications.map((m) => [m.id, m]))
   const everyone = f.members.map((m) => m.id)
   const allExcept = (id: string | null) => everyone.filter((m) => m !== id)
+  const prefsOf = (id: string): NotifyPrefs => f.members.find((m) => m.id === id)?.prefs ?? DEFAULT_PREFS
+  const follows = (memberId: string, childId: string) => !prefsOf(memberId).mutedChildIds.includes(childId)
   const isRecent = (iso: string) => t - Date.parse(iso) >= 0 && t - Date.parse(iso) < RECENT_MINUTES * MIN
 
   const badge = lateCount(plannedDosesForDate(today, f.medications, f.schedules), f.events, now)
@@ -59,17 +61,23 @@ export function planNotifications(f: FamilyTickData, now: Date): OutgoingNotific
     g.doses.push(dose)
     groups.set(key, g)
   }
+  // One notification per person: each sees only the household members they follow.
   for (const [key, g] of groups) {
-    const names = [...new Set(g.doses.map((d) => childName(d.childId)))].join(', ')
     const prefix = g.n > 0 ? `Przypomnienie (${g.n}/${MAX_REPEATS}): ` : ''
-    const body = g.doses.map((d) => {
-      const m = medById.get(d.medicationId)!
-      return `${childName(d.childId)}: ${m.name} ${m.dose}`
-    }).join('\n')
-    out.push({
-      key, familyId: f.familyId, recipientMemberIds: everyone,
-      payload: { title: `${prefix}${localTime(new Date(g.scheduledFor))} · ${names}`, body, url: '#/dzis', tag: `dose-${g.scheduledFor}`, badge },
-    })
+    for (const memberId of everyone) {
+      if (!prefsOf(memberId).due) continue
+      const doses = g.doses.filter((d) => follows(memberId, d.childId))
+      if (doses.length === 0) continue
+      const names = [...new Set(doses.map((d) => childName(d.childId)))].join(', ')
+      const body = doses.map((d) => {
+        const m = medById.get(d.medicationId)!
+        return `${childName(d.childId)}: ${m.name} ${m.dose}`
+      }).join('\n')
+      out.push({
+        key: `${key}:${memberId}`, familyId: f.familyId, recipientMemberIds: [memberId],
+        payload: { title: `${prefix}${localTime(new Date(g.scheduledFor))} · ${names}`, body, url: '#/dzis', tag: `dose-${g.scheduledFor}`, badge },
+      })
+    }
   }
 
   // 2. "Given" messages for scheduled doses.
@@ -77,7 +85,8 @@ export function planNotifications(f: FamilyTickData, now: Date): OutgoingNotific
     const m = medById.get(e.medicationId)
     if (e.status !== 'given' || !m || !isRecent(e.at)) continue
     out.push({
-      key: `given:${e.id}`, familyId: f.familyId, recipientMemberIds: allExcept(e.byMemberId),
+      key: `given:${e.id}`, familyId: f.familyId,
+      recipientMemberIds: allExcept(e.byMemberId).filter((id) => prefsOf(id).given && follows(id, m.childId)),
       payload: {
         title: `✓ ${childName(m.childId)} · ${m.name} ${e.dose ?? m.dose}`,
         body: `Podane przez: ${memberName(e.byMemberId)}, ${localTime(new Date(e.at))}`,
@@ -90,7 +99,8 @@ export function planNotifications(f: FamilyTickData, now: Date): OutgoingNotific
   for (const p of f.prnDoses) {
     if (!isRecent(p.createdAt)) continue
     out.push({
-      key: `prn:${p.id}`, familyId: f.familyId, recipientMemberIds: allExcept(p.byMemberId),
+      key: `prn:${p.id}`, familyId: f.familyId,
+      recipientMemberIds: allExcept(p.byMemberId).filter((id) => prefsOf(id).given && follows(id, p.childId)),
       payload: {
         title: `💊 ${childName(p.childId)} · ${p.name} ${p.dose}`,
         body: `Podane doraźnie przez: ${memberName(p.byMemberId)}, ${localTime(new Date(p.givenAt))}`,
@@ -104,7 +114,8 @@ export function planNotifications(f: FamilyTickData, now: Date): OutgoingNotific
     for (const item of f.cabinetItems) {
       if (!expiresToday(item, today)) continue
       out.push({
-        key: `expiry:${item.id}:${item.expiresOn}`, familyId: f.familyId, recipientMemberIds: everyone,
+        key: `expiry:${item.id}:${item.expiresOn}`, familyId: f.familyId,
+        recipientMemberIds: everyone.filter((id) => prefsOf(id).expiry),
         payload: { title: '⚠ Apteczka', body: `${item.name} traci dziś ważność`, url: '#/apteczka', tag: `expiry-${item.id}`, badge },
       })
     }

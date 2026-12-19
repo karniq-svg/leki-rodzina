@@ -6,7 +6,12 @@ type Row = Record<string, any>
 const iso = (v: string) => new Date(v).toISOString()
 const isoOrNull = (v: string | null) => (v === null ? null : iso(v))
 
-export const rowToMember = (r: Row): Member => ({ id: r.id, userId: r.user_id, displayName: r.display_name })
+export const rowToMember = (r: Row): Member => ({
+  id: r.id, userId: r.user_id, displayName: r.display_name,
+  ...('notify_due' in r ? {
+    prefs: { mutedChildIds: r.muted_child_ids ?? [], due: r.notify_due, given: r.notify_given, expiry: r.notify_expiry },
+  } : {}),
+})
 export const rowToChild = (r: Row): Child => ({ id: r.id, name: r.name, color: r.color })
 
 export const rowToMedication = (r: Row): Medication => ({

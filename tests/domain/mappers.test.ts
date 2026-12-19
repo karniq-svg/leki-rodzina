@@ -23,6 +23,8 @@ describe('database row mappers', () => {
       .toEqual({ id: 'p', childId: 'c', medicationId: null, cabinetItemId: 'i', name: 'N', dose: '5 ml',
         givenAt: '2026-12-18T01:10:00.000Z', createdAt: '2026-12-18T01:12:00.000Z', byMemberId: null })
     expect(rowToMember({ id: 'x', user_id: 'u', display_name: 'Mama', family_id: 'f' })).toEqual({ id: 'x', userId: 'u', displayName: 'Mama' })
+    expect(rowToMember({ id: 'x', user_id: 'u', display_name: 'Mama', muted_child_ids: ['c2'], notify_due: true, notify_given: false, notify_expiry: true }))
+      .toEqual({ id: 'x', userId: 'u', displayName: 'Mama', prefs: { mutedChildIds: ['c2'], due: true, given: false, expiry: true } })
     expect(rowToChild({ id: 'c', name: 'Zosia', color: '#2B8FD6' })).toEqual({ id: 'c', name: 'Zosia', color: '#2B8FD6' })
     expect(rowToCabinetItem({ id: 'i', name: 'N', expires_on: '2027-01-12', tags: ['ból'], note: null }))
       .toEqual({ id: 'i', name: 'N', expiresOn: '2027-01-12', tags: ['ból'], note: null })
