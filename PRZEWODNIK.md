@@ -1,6 +1,6 @@
-# Leki dziecka – przewodnik
+# Leki rodzinne – przewodnik
 
-Aplikacja pomaga dwojgu rodzicom pilnować leków i suplementów dziecka. Oba telefony widzą to samo i od razu wiedzą, co zostało już podane.
+Aplikacja pomaga rodzinie pilnować leków i suplementów wszystkich domowników: dzieci, dorosłych i np. dziadków. Wszystkie telefony w rodzinie widzą to samo i od razu wiedzą, co zostało już podane. Domownik nie musi mieć telefonu z aplikacją – jego leki mogą pilnować inni.
 
 **Adres aplikacji:** https://karniq-svg.github.io/leki-rodzina/
 
@@ -22,7 +22,7 @@ Aplikacja pomaga dwojgu rodzicom pilnować leków i suplementów dziecka. Oba te
 
 ## 2. Logowanie
 1. Wpisz swój adres e-mail i stuknij **Wyślij kod**.
-2. Otwórz pocztę. Przyjdzie wiadomość „Kod logowania – Leki dziecka” z 6-cyfrowym kodem.
+2. Otwórz pocztę. Przyjdzie wiadomość „Kod logowania – Leki rodzinne” z 6-cyfrowym kodem.
 3. Wpisz kod w aplikacji i stuknij **Zaloguj**. Kod jest ważny 10 minut.
 
 Nie trzeba zapamiętywać hasła. Po zalogowaniu aplikacja pamięta Cię na tym telefonie.
@@ -31,10 +31,10 @@ Kod wysyła Supabase z Twojej skrzynki Gmail (Supabase → Authentication → Em
 - sprawdź folder **Spam** i **Wysłane** w tym Gmailu;
 - jeśli hasło do aplikacji zostało usunięte w Google, utwórz nowe na myaccount.google.com/apppasswords i wpisz je w Supabase w polu **Password** w SMTP Settings.
 
-## 3. Rodzina i drugi rodzic
-- **Pierwsza osoba:** po zalogowaniu wybierz **Załóż rodzinę**, wpisz, jak mają Cię widzieć inni (np. „Mama”), i dodaj dziecko (imię i kolor).
+## 3. Rodzina, domownicy i kolejne telefony
+- **Pierwsza osoba:** po zalogowaniu wybierz **Załóż rodzinę**, wpisz, jak mają Cię widzieć inni (np. „Mama”), i dodaj domowników (imię i kolor) – siebie też, jeśli bierzesz leki. Kolejnych domowników dodasz w **Ustawieniach (⚙️) → Domownicy**.
 - Aplikacja pokaże **6-cyfrowy kod zaproszenia**. Jest ważny 24 godziny i działa tylko raz.
-- **Druga osoba:** instaluje aplikację, loguje się swoim e-mailem, wybiera **Mam kod zaproszenia** i wpisuje kod.
+- **Kolejna osoba** (może ich być więcej niż dwie): instaluje aplikację, loguje się swoim e-mailem, wybiera **Mam kod zaproszenia** i wpisuje kod.
 - Nowy kod zawsze możesz utworzyć w **Ustawieniach (⚙️) → Rodzina → Utwórz kod zaproszenia**.
 
 ## 4. Powiadomienia – włącz na obu telefonach
@@ -43,19 +43,19 @@ Kod wysyła Supabase z Twojej skrzynki Gmail (Supabase → Authentication → Em
 3. Na ekranie **Dziś** zniknie wtedy niebieski napis „Powiadomienia są wyłączone na tym telefonie”.
 
 Jakie powiadomienia przychodzą:
-- **o godzinie dawki** do obojga rodziców; jeśli nikt jej nie oznaczy, przypomnienie wraca co 15 minut, najwyżej 3 razy;
-- **„Podane przez: …”**, gdy drugie z rodziców poda lek (planowy lub doraźny);
+- **o godzinie dawki** do wszystkich telefonów w rodzinie; jeśli nikt jej nie oznaczy, przypomnienie wraca co 15 minut, najwyżej 3 razy;
+- **„Podane przez: …”**, gdy ktoś inny z rodziny poda lek (planowy lub doraźny);
 - **„⚠ Apteczka”** o 9:00 w dniu, w którym lek traci ważność.
 
 ## 5. Codzienne używanie
 - **Dziś:** lista dzisiejszych dawek. Stuknij **Podane** albo **Pomiń**. Przez 10 minut możesz to **Cofnąć**, gdy stuknięcie było pomyłką.
-  Jeśli drugi telefon oznaczył dawkę wcześniej, zobaczysz „✓ Podane – Mama 08:04”, a przycisk zniknie. Dzięki temu dziecko nie dostanie leku dwa razy.
+  Jeśli drugi telefon oznaczył dawkę wcześniej, zobaczysz „✓ Podane – Mama 08:04”, a przycisk zniknie. Dzięki temu nikt nie dostanie leku dwa razy.
 - **💊 Podaj teraz:** dla leków „w razie potrzeby”, np. syropu na gorączkę. Wybierz lek, sprawdź dawkę i stuknij **Zapisz**. Jeśli od ostatniej dawki minęło mniej czasu niż minimalny odstęp wpisany przy leku, aplikacja zapyta, czy na pewno podać.
 - **Kalendarz:** kropka pod dniem – zielona: wszystko podane, czerwona: coś pominięte, szara: zaplanowane. Stuknij dzień, żeby zobaczyć, kto i kiedy podał.
 - **Leki:** dodawanie i zmiana leków. Wpisz nazwę, dawkę i godziny (albo zaznacz „W razie potrzeby”). Zmiana godzin działa od chwili zapisu i nie zmienia historii. **Zakończ przyjmowanie** przenosi lek do „Zakończone”.
 - **Apteczka:** leki w domu z datą ważności i tagami (np. gorączka, alergia). Wyszukiwanie po nazwie i filtr po tagu. Przeterminowane pozycje są na czerwono.
 
-Aplikacja **nie podpowiada dawek ani odstępów**. Wszystkie wartości wpisuje rodzic, zgodnie z zaleceniem lekarza lub ulotką.
+Aplikacja **nie podpowiada dawek ani odstępów**. Wszystkie wartości wpisujesz Ty, zgodnie z zaleceniem lekarza lub ulotką.
 
 ## 6. Bez internetu
 Bez połączenia widać ostatnio pobrane dane i napis **„Brak połączenia”**, ale przyciski są wyłączone. Dzięki temu drugi telefon nigdy nie dostanie nieaktualnej informacji. Po powrocie internetu wszystko odświeża się samo.
@@ -65,7 +65,7 @@ Bez połączenia widać ostatnio pobrane dane i napis **„Brak połączenia”*
 2. W **Ustawieniach** stuknij **Wyślij próbne powiadomienie**.
 3. iPhone: sprawdź **Ustawienia telefonu → Powiadomienia → Leki** oraz tryb **Skupienie / Nie przeszkadzać**.
 4. Android: sprawdź, czy oszczędzanie baterii nie blokuje Chrome.
-5. Jeśli nic nie przychodzi do obojga, a ostatnio nikt nie korzystał z aplikacji przez ponad tydzień, zobacz punkt 8.
+5. Jeśli nic nie przychodzi na żaden telefon, a ostatnio nikt nie korzystał z aplikacji przez ponad tydzień, zobacz punkt 8.
 
 ## 8. Usypianie darmowej bazy (Supabase)
 Darmowa baza danych **usypia, gdy przez 7 dni nikt jej nie używa** (np. po długim urlopie). Wtedy aplikacja pokaże „Nie udało się połączyć”.
@@ -85,7 +85,7 @@ Przy codziennym używaniu to się nie zdarza.
 Żadna z usług nie wymaga karty płatniczej.
 
 ## 10. Sprawdzenie na dwóch telefonach (lista odbioru)
-- [ ] Oba telefony są w tej samej rodzinie (w Ustawieniach → Rodzina widać oboje rodziców).
+- [ ] Oba telefony są w tej samej rodzinie (w Ustawieniach → Rodzina widać obie osoby).
 - [ ] Próbne powiadomienie przychodzi na oba telefony.
 - [ ] Lek z godziną za 3 minuty → przypomnienie przychodzi na oba telefony.
 - [ ] „Podane” na Androidzie → na iPhonie w ciągu kilku sekund widać „✓ Podane – …” i przychodzi powiadomienie „Podane przez: …”.

@@ -47,7 +47,7 @@ test('a test notification reports how many phones it reached', async () => {
 test('an invite code has 6 digits', async () => {
   const { user } = await setup()
   await user.click(screen.getByRole('button', { name: 'Utwórz kod zaproszenia' }))
-  expect(await screen.findByText(/Kod dla drugiego rodzica: \d{6} \(ważny do \d{2}:\d{2} \d{2}\.\d{2}\.\d{4}\)/)).toBeInTheDocument()
+  expect(await screen.findByText(/Kod zaproszenia: \d{6} \(ważny do \d{2}:\d{2} \d{2}\.\d{2}\.\d{4}\)/)).toBeInTheDocument()
 })
 
 test('members are listed; another member can be removed after confirmation', async () => {
@@ -75,9 +75,9 @@ test('the display name can be changed and signing out leaves the app', async () 
 
 test('children can be added from settings', async () => {
   const { user, mama } = await setup()
-  const kids = screen.getByRole('region', { name: 'Dzieci' })
-  await user.type(within(kids).getByLabelText('Imię dziecka'), 'Staś')
-  await user.click(within(kids).getByRole('button', { name: 'Dodaj dziecko' }))
+  const kids = screen.getByRole('region', { name: 'Domownicy' })
+  await user.type(within(kids).getByLabelText('Imię'), 'Staś')
+  await user.click(within(kids).getByRole('button', { name: 'Dodaj domownika' }))
   expect((await mama.loadAll()).children.map((c) => c.name)).toEqual(['Zosia', 'Staś'])
   expect(await within(kids).findByText('Staś')).toBeInTheDocument()
 })
@@ -104,3 +104,4 @@ test('opening the app re-registers this phone for reminders, and Settings offers
   expect(await screen.findByText('Powiadomienia na tym telefonie: włączone')).toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Odśwież powiadomienia' })).toBeEnabled()
 })
+

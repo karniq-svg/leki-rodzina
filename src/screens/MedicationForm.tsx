@@ -121,7 +121,7 @@ export function MedicationForm({ snap, api, today, medication: med, schedule: sc
       <h2>{med ? 'Edytuj lek' : 'Nowy lek'}</h2>
       {med && !med.isPrn && <Banner kind="info">Zmiana planu obowiązuje od teraz. Historia podanych dawek się nie zmienia.</Banner>}
       <form className="form" noValidate onSubmit={(e) => { e.preventDefault(); void save() }}>
-        <label>Dziecko
+        <label>Dla kogo
           <select value={childId} onChange={(e) => setChildId(e.target.value)}>
             {snap.children.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
@@ -146,7 +146,7 @@ export function MedicationForm({ snap, api, today, medication: med, schedule: sc
 
         {isPrn ? (
           <>
-            <p className="muted">Wartości wpisuje rodzic – aplikacja nie podpowiada dawkowania.</p>
+            <p className="muted">Wartości wpisujesz Ty – aplikacja nie podpowiada dawkowania.</p>
             <label>Minimalny odstęp (godziny)
               <input inputMode="decimal" value={interval} onChange={(e) => setInterval(e.target.value)} />
             </label>

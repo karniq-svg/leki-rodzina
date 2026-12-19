@@ -38,7 +38,7 @@ export function ChildrenEditor({ children, onSave }: Props) {
       </ul>
       <form onSubmit={submit} className="form">
         <label>
-          Imię dziecka
+          Imię
           <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} />
         </label>
         <fieldset className="colors">
@@ -49,7 +49,7 @@ export function ChildrenEditor({ children, onSave }: Props) {
           ))}
         </fieldset>
         {error && <p className="error">{error}</p>}
-        <button type="submit">{editing ? 'Zapisz dziecko' : 'Dodaj dziecko'}</button>
+        <button type="submit">{editing ? 'Zapisz domownika' : 'Dodaj domownika'}</button>
         {editing && <button type="button" className="secondary" onClick={reset}>Anuluj</button>}
       </form>
     </div>

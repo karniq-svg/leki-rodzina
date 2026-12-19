@@ -65,7 +65,7 @@ export function Medications({ snap, api, now, reload }: Props) {
   return (
     <main>
       <h2>Leki i suplementy</h2>
-      {snap.children.length === 0 && <p className="muted">Najpierw dodaj dziecko w Ustawieniach.</p>}
+      {snap.children.length === 0 && <p className="muted">Najpierw dodaj domownika w Ustawieniach.</p>}
       <section aria-labelledby="meds-active">
         <h3 id="meds-active">Aktualne</h3>
         {active.length === 0 && <p className="muted">Brak leków. Dodaj pierwszy przyciskiem poniżej.</p>}

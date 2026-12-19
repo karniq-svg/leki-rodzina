@@ -32,7 +32,7 @@ export function Settings({ snap, api, reload, onSignedOut, vapidPublicKey = impo
       <Me snap={snap} api={api} reload={reload} onSignedOut={onSignedOut} />
       <Family snap={snap} api={api} reload={reload} />
       <section aria-labelledby="set-kids">
-        <h3 id="set-kids">Dzieci</h3>
+        <h3 id="set-kids">Domownicy</h3>
         <ChildrenEditor children={snap.children} onSave={async (c) => { await api.saveChild(c); await reload() }} />
       </section>
       <Notifications api={api} vapidPublicKey={vapidPublicKey} />
@@ -117,7 +117,7 @@ function Family({ snap, api, reload }: Pick<Props, 'snap' | 'api' | 'reload'>) {
           </div>
         </div>
       )}
-      {invite && <p className="invite-code">{`Kod dla drugiego rodzica: ${invite.code} (ważny do ${expiry})`}</p>}
+      {invite && <p className="invite-code">{`Kod zaproszenia: ${invite.code} (ważny do ${expiry})`}</p>}
       {error && <p className="error" role="alert">{error}</p>}
       <button type="button" disabled={busy} onClick={() => void run(async () => setInvite(await api.createInvite()))}>Utwórz kod zaproszenia</button>
     </section>

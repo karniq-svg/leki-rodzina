@@ -16,9 +16,9 @@ export default defineConfig({
       injectRegister: 'auto',
       injectManifest: { globPatterns: ['**/*.{js,css,html,svg,png,ico}'] },
       manifest: {
-        name: 'Leki dziecka',
+        name: 'Leki rodzinne',
         short_name: 'Leki',
-        description: 'Leki i suplementy dziecka – wspólnie dla obojga rodziców.',
+        description: 'Leki i suplementy całej rodziny – wspólnie na kilku telefonach.',
         lang: 'pl',
         display: 'standalone',
         start_url: './#/dzis',

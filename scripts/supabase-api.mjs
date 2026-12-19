@@ -35,7 +35,7 @@ export async function applySqlFiles(files, { env, fetch, readFile, log }) {
   return true
 }
 
-const EMAIL = `<h2>Leki dziecka</h2>
+const EMAIL = `<h2>Leki rodzinne</h2>
 <p>Twój kod logowania: {{ .Token }}</p>
 <p>Wpisz go w aplikacji. Kod jest ważny 10 minut.</p>
 <p>Jeśli to nie Ty prosisz o kod, zignoruj tę wiadomość.</p>`
@@ -46,9 +46,9 @@ export function authConfig(pagesUrl) {
     site_url: pagesUrl,
     uri_allow_list: `${pagesUrl}**`,
     mailer_otp_exp: 600,
-    mailer_subjects_magic_link: 'Kod logowania – Leki dziecka',
+    mailer_subjects_magic_link: 'Kod logowania – Leki rodzinne',
     mailer_templates_magic_link_content: EMAIL,
-    mailer_subjects_confirmation: 'Kod logowania – Leki dziecka',
+    mailer_subjects_confirmation: 'Kod logowania – Leki rodzinne',
     mailer_templates_confirmation_content: EMAIL,
   }
 }

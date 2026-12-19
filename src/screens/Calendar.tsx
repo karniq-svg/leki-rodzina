@@ -56,7 +56,7 @@ export function Calendar({ snap, now }: Props) {
     <main>
       <h2>Kalendarz</h2>
       {snap.children.length > 1 && (
-        <div className="chips" role="group" aria-label="Dziecko">
+        <div className="chips" role="group" aria-label="Domownik">
           <button type="button" className={`chip${childFilter === null ? ' selected' : ''}`} aria-pressed={childFilter === null}
             onClick={() => setChildFilter(null)}>Wszystkie</button>
           {snap.children.map((c) => (

@@ -84,7 +84,7 @@ test('with two children a filter limits the dots and the day list to one child',
   await user.click(screen.getByRole('button', { name: 'Zosia' }))
   expect(day(17)).toHaveAttribute('data-status', 'ok')
   expect(screen.queryByText('Probiotyk')).not.toBeInTheDocument()
-  await user.click(screen.getByRole('button', { name: 'Wszystkie' }))
+  await user.click(within(screen.getByRole('group', { name: 'Domownik' })).getByRole('button', { name: 'Wszystkie' }))
   expect(screen.getByText('Probiotyk')).toBeInTheDocument()
 })
 

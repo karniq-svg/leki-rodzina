@@ -30,7 +30,7 @@ export default function App({ api }: { api: Api }) {
   return (
     <div className="app">
       <header className="app-header">
-        <h1>Leki dziecka</h1>
+        <h1>Leki rodzinne</h1>
         {stage === 'main' && <button type="button" className="icon" aria-label="Ustawienia" onClick={() => go('ustawienia')}>⚙️</button>}
       </header>
       {stage === 'error' && (

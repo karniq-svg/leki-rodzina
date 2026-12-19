@@ -41,12 +41,12 @@ test('auth config sets the site URL and a Polish one-time-code email', () => {
   const c = authConfig(env.PAGES_URL)
   expect(c.site_url).toBe('https://example.github.io/leki/')
   expect(c.uri_allow_list).toBe('https://example.github.io/leki/**')
-  expect(c.mailer_subjects_magic_link).toBe('Kod logowania – Leki dziecka')
+  expect(c.mailer_subjects_magic_link).toBe('Kod logowania – Leki rodzinne')
   expect(c.mailer_templates_magic_link_content).toContain('Twój kod logowania: {{ .Token }}')
   expect(c.mailer_templates_magic_link_content).not.toContain('ConfirmationURL')
   expect(c.mailer_otp_exp).toBe(600)
   // A first login of a new e-mail address uses the sign-up confirmation template: it must carry the code too.
-  expect(c.mailer_subjects_confirmation).toBe('Kod logowania – Leki dziecka')
+  expect(c.mailer_subjects_confirmation).toBe('Kod logowania – Leki rodzinne')
   expect(c.mailer_templates_confirmation_content).toContain('{{ .Token }}')
 })
 

@@ -61,7 +61,7 @@ export function Onboarding({ api, onDone }: { api: Api; onDone: () => void }) {
 
   if (step === 'children') return (
     <section>
-      <h2>Dzieci</h2>
+      <h2>Domownicy</h2>
       <ChildrenEditor children={children} onSave={async (c) => {
         await api.saveChild(c)
         setChildren((await api.loadAll()).children)
@@ -72,9 +72,9 @@ export function Onboarding({ api, onDone }: { api: Api; onDone: () => void }) {
 
   return (
     <section className="form">
-      <h2>Zaproś drugiego rodzica</h2>
-      {invite && <p className="invite-code">{`Kod dla drugiego rodzica: ${invite.code} (ważny 24 h)`}</p>}
-      <p className="muted">Drugi rodzic loguje się swoim e-mailem, wybiera „Mam kod zaproszenia” i wpisuje ten kod. Nowy kod możesz zawsze utworzyć w Ustawieniach.</p>
+      <h2>Zaproś kolejną osobę</h2>
+      {invite && <p className="invite-code">{`Kod zaproszenia: ${invite.code} (ważny 24 h)`}</p>}
+      <p className="muted">Druga osoba loguje się swoim e-mailem, wybiera „Mam kod zaproszenia” i wpisuje ten kod. Nowy kod możesz zawsze utworzyć w Ustawieniach.</p>
       {error && <p className="error" role="alert">{error}</p>}
       <button type="button" onClick={onDone}>Gotowe</button>
     </section>

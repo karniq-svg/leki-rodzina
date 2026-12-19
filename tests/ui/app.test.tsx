@@ -5,5 +5,5 @@ import { createFakeBackend } from '../../src/data/fakeApi.ts'
 
 test('shows the app name in the header', async () => {
   render(<App api={createFakeBackend().client()} />)
-  expect(await screen.findByText('Leki dziecka')).toBeInTheDocument()
+  expect(await screen.findByText('Leki rodzinne')).toBeInTheDocument()
 })

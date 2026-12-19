@@ -16,7 +16,7 @@ self.addEventListener('push', (event) => {
   try {
     p = event.data!.json() as Payload
   } catch {
-    p = { title: 'Leki dziecka', body: event.data?.text() ?? '', tag: 'leki', url: '#/dzis', badge: 0 }
+    p = { title: 'Leki rodzinne', body: event.data?.text() ?? '', tag: 'leki', url: '#/dzis', badge: 0 }
   }
   const nav = self.navigator as WorkerNavigator & { setAppBadge?: (n: number) => Promise<void>; clearAppBadge?: () => Promise<void> }
   const badge = p.badge > 0 ? nav.setAppBadge?.(p.badge) : nav.clearAppBadge?.()
