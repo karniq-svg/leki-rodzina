@@ -128,6 +128,8 @@ legend { font-weight: 600; color: var(--heading); margin-bottom: 6px; }
 .chips legend { width: 100%; }
 .chip { background: var(--card); color: var(--heading); font-weight: 600; }
 .chip.selected { background: var(--primary); color: #fff; }
+.units { display: flex; gap: 6px; }
+.units .chip { flex: 1; min-width: 0; padding: 0 4px; }
 .med-row { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
 .med-name { font-weight: 700; color: var(--heading); }
 .month-nav h3 { text-align: center; margin: 0; }

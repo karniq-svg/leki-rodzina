@@ -13,7 +13,7 @@ type Props = {
   reload: () => Promise<void>
 }
 
-const UNITS = ['ml', 'tabletka', 'kropla', 'kapsułka', 'saszetka']
+const UNITS = ['ml', 'tabl.', 'kr.', 'kaps.', 'sasz.'] // short, so all fit one row on a phone
 export const WEEKDAYS = ['pn', 'wt', 'śr', 'czw', 'pt', 'sob', 'nd'] // index + 1 = ISO weekday
 
 /** Polish decimal input: '6', '1,5' → number; '' → null; anything else → NaN. */
@@ -137,7 +137,7 @@ export function MedicationForm({ snap, api, today, medication: med, schedule: sc
         <label>Dawka
           <input value={dose} onChange={(e) => setDose(e.target.value)} placeholder="np. 5 ml" />
         </label>
-        <div className="chips">
+        <div className="units" role="group" aria-label="Jednostka dawki">
           {UNITS.map((u) => <button key={u} type="button" className="chip" onClick={() => addUnit(u)}>{u}</button>)}
         </div>
         <label className="check">

@@ -119,3 +119,14 @@ test('changing the hours of an existing medicine sends the new plan', async () =
   expect(saved[0].schedule).toMatchObject({ times: ['08:00', '20:00'], startDate: '2026-12-18' })
   expect(await screen.findByText('codziennie 08:00, 20:00')).toBeInTheDocument()
 })
+
+test('dose unit buttons use short forms that fit one row on a phone', async () => {
+  await setup()
+  const user = userEvent.setup()
+  await user.click(screen.getByRole('button', { name: '+ Dodaj lek' }))
+  const units = screen.getByRole('group', { name: 'Jednostka dawki' })
+  expect(within(units).getAllByRole('button').map((b) => b.textContent)).toEqual(['ml', 'tabl.', 'kr.', 'kaps.', 'sasz.'])
+  await user.type(screen.getByLabelText('Dawka'), '1')
+  await user.click(within(units).getByRole('button', { name: 'kaps.' }))
+  expect(screen.getByLabelText('Dawka')).toHaveValue('1 kaps.')
+})
