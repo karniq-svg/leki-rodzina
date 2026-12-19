@@ -183,6 +183,7 @@ function NotifyPrefsEditor({ snap, api, reload }: Pick<Props, 'snap' | 'api' | '
   const saved = snap.me.prefs ?? DEFAULT_PREFS
   const [prefs, setPrefs] = useState<NotifyPrefs>(saved)
   const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false) // one save at a time, so a failure can always restore the stored state
   const savedKey = JSON.stringify(saved)
   useEffect(() => { setPrefs(JSON.parse(savedKey) as NotifyPrefs) }, [savedKey])
 
@@ -190,13 +191,15 @@ function NotifyPrefsEditor({ snap, api, reload }: Pick<Props, 'snap' | 'api' | '
     const before = prefs
     setPrefs(next)
     setError('')
+    setBusy(true)
     try {
       await api.saveMyNotifyPrefs(next)
-      await reload()
     } catch {
       setPrefs(before)
       setError(FAIL)
-    }
+      return
+    } finally { setBusy(false) }
+    await reload().catch(() => {})
   }
   const toggleChild = (id: string) => void change({
     ...prefs,
@@ -205,7 +208,7 @@ function NotifyPrefsEditor({ snap, api, reload }: Pick<Props, 'snap' | 'api' | '
 
   return (
     <section aria-label="Ustawienia powiadomień">
-      <fieldset>
+      <fieldset disabled={busy}>
         <legend>Powiadamiaj mnie o lekach:</legend>
         {snap.children.map((c) => (
           <label key={c.id} className="check">
@@ -213,7 +216,7 @@ function NotifyPrefsEditor({ snap, api, reload }: Pick<Props, 'snap' | 'api' | '
           </label>
         ))}
       </fieldset>
-      <fieldset>
+      <fieldset disabled={busy}>
         <legend>Rodzaje powiadomień:</legend>
         {KINDS.map((k) => (
           <label key={k.key} className="check">

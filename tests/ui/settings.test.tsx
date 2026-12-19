@@ -141,3 +141,27 @@ test('a failed save restores the checkbox and shows the error', async () => {
   expect(await screen.findByText('Nie udało się. Sprawdź połączenie i spróbuj ponownie.')).toBeInTheDocument()
   expect(screen.getByRole('checkbox', { name: 'Apteczka – koniec ważności' })).toBeChecked()
 })
+
+test('while a preference is saving the boxes are locked, so a failed save cannot leave a wrong tick', async () => {
+  const { user, tata, backend } = await setup()
+  let fail!: (e: Error) => void
+  vi.spyOn(tata, 'saveMyNotifyPrefs').mockImplementationOnce(() => new Promise((_, rej) => { fail = rej }))
+  await user.click(screen.getByRole('checkbox', { name: 'Zosia' }))
+  expect(screen.getByRole('checkbox', { name: 'Podane przez inne osoby' })).toBeDisabled()
+  await user.click(screen.getByRole('checkbox', { name: 'Podane przez inne osoby' }))
+  fail(new Error('offline'))
+  expect(await screen.findByText('Nie udało się. Sprawdź połączenie i spróbuj ponownie.')).toBeInTheDocument()
+  expect(screen.getByRole('checkbox', { name: 'Zosia' })).toBeChecked()
+  expect(screen.getByRole('checkbox', { name: 'Podane przez inne osoby' })).toBeChecked()
+  expect(backend.store.members.find((m) => m.displayName === 'Tata')!.prefs).toBeUndefined()
+})
+
+test('a saved preference stays shown as saved even if refreshing afterwards fails', async () => {
+  const { user, tata, backend } = await setup()
+  vi.spyOn(tata, 'loadAll').mockRejectedValue(new Error('offline'))
+  await user.click(screen.getByRole('checkbox', { name: 'Apteczka – koniec ważności' }))
+  await waitFor(() => expect(backend.store.members.find((m) => m.displayName === 'Tata')!.prefs?.expiry).toBe(false))
+  await new Promise((r) => setTimeout(r, 20))
+  expect(screen.getByRole('checkbox', { name: 'Apteczka – koniec ważności' })).not.toBeChecked()
+  expect(screen.queryByText('Nie udało się. Sprawdź połączenie i spróbuj ponownie.')).toBeNull()
+})
