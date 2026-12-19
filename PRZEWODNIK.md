@@ -27,6 +27,10 @@ Aplikacja pomaga dwojgu rodzicom pilnować leków i suplementów dziecka. Oba te
 
 Nie trzeba zapamiętywać hasła. Po zalogowaniu aplikacja pamięta Cię na tym telefonie.
 
+Kod wysyła Supabase z Twojej skrzynki Gmail (Supabase → Authentication → Emails → SMTP Settings, z „hasłem do aplikacji” Google). Jeśli kod nie przychodzi:
+- sprawdź folder **Spam** i **Wysłane** w tym Gmailu;
+- jeśli hasło do aplikacji zostało usunięte w Google, utwórz nowe na myaccount.google.com/apppasswords i wpisz je w Supabase w polu **Password** w SMTP Settings.
+
 ## 3. Rodzina i drugi rodzic
 - **Pierwsza osoba:** po zalogowaniu wybierz **Załóż rodzinę**, wpisz, jak mają Cię widzieć inni (np. „Mama”), i dodaj dziecko (imię i kolor).
 - Aplikacja pokaże **6-cyfrowy kod zaproszenia**. Jest ważny 24 godziny i działa tylko raz.
@@ -76,6 +80,7 @@ Przy codziennym używaniu to się nie zdarza.
 |---|---|---|
 | **GitHub** | przechowuje kod i publikuje stronę aplikacji (GitHub Pages) | 0 zł |
 | **Supabase** | baza danych w chmurze, logowanie kodem z e-maila, wysyłanie przypomnień co minutę | 0 zł (plan Free) |
+| **Gmail** | wysyła e-mail z kodem logowania | 0 zł |
 
 Żadna z usług nie wymaga karty płatniczej.
 
