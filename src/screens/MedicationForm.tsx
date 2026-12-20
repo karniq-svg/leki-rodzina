@@ -31,7 +31,9 @@ export function MedicationForm({ snap, api, today, medication: med, schedule: sc
   const [kind, setKind] = useState<'lek' | 'suplement'>(med?.kind ?? 'lek')
   const [dose, setDose] = useState(med?.dose ?? '')
   const [isPrn, setIsPrn] = useState(med?.isPrn ?? false)
-  const [times, setTimes] = useState<HHMM[]>(sched?.times ?? [''])
+  const [anytime, setAnytime] = useState(sched?.anytime ?? false)
+  const [remindAt, setRemindAt] = useState<string>(sched?.remindAt ?? '')
+  const [times, setTimes] = useState<HHMM[]>(sched?.times?.length ? sched.times : [''])
   const [someDays, setSomeDays] = useState(sched?.weekdays != null)
   const [weekdays, setWeekdays] = useState<number[]>(sched?.weekdays ?? [])
   const [startDate, setStartDate] = useState<ISODate>(sched?.startDate ?? today)
@@ -55,7 +57,7 @@ export function MedicationForm({ snap, api, today, medication: med, schedule: sc
       const m = parseNumber(maxPerDay)
       if (Number.isNaN(m) || (m !== null && (!Number.isInteger(m) || m < 1))) e.push('Maks. dawek na dobę: wpisz liczbę całkowitą, np. 4')
     } else {
-      if (!times.some((t) => t)) e.push('Dodaj co najmniej jedną godzinę')
+      if (!anytime && !times.some((t) => t)) e.push('Dodaj co najmniej jedną godzinę')
       if (someDays && weekdays.length === 0) e.push('Wybierz co najmniej jeden dzień')
       if (!startDate) e.push('Podaj datę początku')
       if (endDate && startDate && endDate < startDate) e.push('Data końca nie może być przed datą początku')
@@ -66,13 +68,15 @@ export function MedicationForm({ snap, api, today, medication: med, schedule: sc
   function scheduleInput(): ScheduleInput | null {
     if (isPrn) return null
     const s: ScheduleInput = {
-      times: [...new Set(times.filter((t) => t))].sort(),
+      times: anytime ? [] : [...new Set(times.filter((t) => t))].sort(),
       weekdays: someDays ? [...weekdays].sort((a, b) => a - b) : null,
       startDate, endDate: endDate || null,
+      ...(anytime ? { anytime: true, remindAt: remindAt || null } : {}),
     }
     // Unchanged plan of an existing medicine: keep it, so nothing is re-planned.
     const unchanged = sched && sameList(s.times, sched.times) && sameList(s.weekdays, sched.weekdays) &&
-      s.startDate === sched.startDate && s.endDate === sched.endDate
+      s.startDate === sched.startDate && s.endDate === sched.endDate &&
+      !!s.anytime === !!sched.anytime && (s.remindAt ?? null) === (sched.remindAt ?? null)
     return unchanged ? null : s
   }
 
@@ -156,6 +160,16 @@ export function MedicationForm({ snap, api, today, medication: med, schedule: sc
           </>
         ) : (
           <>
+            <fieldset className="chips">
+              <legend>Kiedy:</legend>
+              <label className="check"><input type="radio" name="when" checked={!anytime} onChange={() => setAnytime(false)} /> O stałych godzinach</label>
+              <label className="check"><input type="radio" name="when" checked={anytime} onChange={() => setAnytime(true)} /> O dowolnej porze dnia</label>
+            </fieldset>
+            {anytime ? (
+              <label>Przypomnij, jeśli nie podano do (opcjonalnie)
+                <input type="time" value={remindAt} onChange={(e) => setRemindAt(e.target.value)} />
+              </label>
+            ) : (
             <fieldset>
               <legend>Godziny</legend>
               {times.map((t, i) => (
@@ -169,6 +183,7 @@ export function MedicationForm({ snap, api, today, medication: med, schedule: sc
               ))}
               <button type="button" className="chip" onClick={() => setTimes([...times, ''])}>+ Dodaj godzinę</button>
             </fieldset>
+            )}
             <fieldset className="chips">
               <legend>Dni</legend>
               <label className="check"><input type="radio" name="days" checked={!someDays} onChange={() => setSomeDays(false)} /> Codziennie</label>

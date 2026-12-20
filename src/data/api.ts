@@ -13,7 +13,10 @@ export type FamilySnapshot = {
 
 export type MarkResult = { ok: true } | { ok: false; conflict: DoseEvent }
 
-export type ScheduleInput = { times: HHMM[]; weekdays: number[] | null; startDate: ISODate; endDate: ISODate | null }
+export type ScheduleInput = {
+  times: HHMM[]; weekdays: number[] | null; startDate: ISODate; endDate: ISODate | null
+  anytime?: boolean; remindAt?: HHMM | null // any time of the day: times is empty
+}
 export type MedicationInput = Omit<Medication, 'id' | 'endedAt'> & { id?: string; schedule: ScheduleInput | null }
 export type PrnInput = Omit<PrnDose, 'id' | 'createdAt' | 'byMemberId'>
 

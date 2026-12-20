@@ -100,3 +100,15 @@ test('a given dose keeps the amount it was given with after the medicine dose is
   await user.click(day(19))
   expect(within(screen.getByRole('region', { name: 'sobota, 19 grudnia' })).getByText('2 krople')).toBeInTheDocument()
 })
+
+test('an any-time dose is listed as "w ciągu dnia" in the day view', async () => {
+  const f = await twoParents('2026-12-18T13:30:00Z')
+  await f.mama.saveMedication({
+    childId: f.zosia.id, name: 'Probiotyk', kind: 'suplement', dose: '1 kaps.', note: null, cabinetItemId: null,
+    isPrn: false, minIntervalMinutes: null, maxPerDay: null,
+    schedule: { times: [], weekdays: null, startDate: '2026-12-18', endDate: null, anytime: true, remindAt: '20:00' },
+  })
+  render(<Main api={f.mama} now={f.now} />)
+  const li = (await screen.findByText('w ciągu dnia')).closest('li') as HTMLElement
+  expect(within(li).getByText(/Probiotyk/)).toBeInTheDocument()
+})

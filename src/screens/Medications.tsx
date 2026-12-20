@@ -13,8 +13,9 @@ const openSchedule = (snap: FamilySnapshot, medId: string): Schedule | null =>
 export function planSummary(m: Medication, s: Schedule | null): string {
   if (m.isPrn) return 'w razie potrzeby'
   if (!s) return 'brak planu'
-  const times = s.times.join(', ')
-  const base = s.weekdays ? `${s.weekdays.map((d) => WEEKDAYS[d - 1]).join(', ')} · ${times}` : `codziennie ${times}`
+  const days = s.weekdays ? s.weekdays.map((d) => WEEKDAYS[d - 1]).join(', ') : null
+  const when = s.anytime ? `w ciągu dnia${s.remindAt ? `, przypomnienie ${s.remindAt}` : ''}` : s.times.join(', ')
+  const base = days ? `${days} · ${when}` : s.anytime ? `codziennie · ${when}` : `codziennie ${when}`
   if (!s.endDate) return base
   const [, mm, dd] = s.endDate.split('-')
   return `${base} · do ${dd}.${mm}`

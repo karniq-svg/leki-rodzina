@@ -112,7 +112,7 @@ export function Calendar({ snap, now }: Props) {
                   const med = snap.medications.find((m) => m.id === d.medicationId)!
                   const event = findEvent(d, snap.events)
                   const item = snap.cabinetItems.find((i) => i.id === med.cabinetItemId)
-                  return <DoseRow key={`${d.medicationId}-${d.scheduledFor}`} time={d.localTime} med={med}
+                  return <DoseRow key={`${d.medicationId}-${d.scheduledFor}`} time={d.anytime ? 'w ciągu dnia' : d.localTime} med={med}
                     status={doseStatus(d, event, now)} event={event} byName={byName}
                     expiredWarning={!!item && isExpired(item, selected)} />
                 })}

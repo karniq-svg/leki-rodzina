@@ -83,7 +83,7 @@ export function Today({ snap, api, online, now, reload }: Props) {
                 const fromYesterday = carried.has(`${d.medicationId}-${d.scheduledFor}`)
                 const status = doseStatus(d, event, now)
                 return (
-                  <DoseRow key={`${d.medicationId}-${d.scheduledFor}`} time={fromYesterday ? `wczoraj ${d.localTime}` : d.localTime} med={med}
+                  <DoseRow key={`${d.medicationId}-${d.scheduledFor}`} time={d.anytime ? 'w ciągu dnia' : fromYesterday ? `wczoraj ${d.localTime}` : d.localTime} med={med}
                     status={fromYesterday && status === 'missed' ? 'late' : status} event={event} byName={byName}
                     expiredWarning={med.cabinetItemId !== null && expiredIds.has(med.cabinetItemId)}
                     actions={{

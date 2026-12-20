@@ -147,6 +147,7 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
         await rpc('replace_schedule', {
           p_medication_id: saved.id, p_times: schedule.times, p_weekdays: schedule.weekdays,
           p_start_date: schedule.startDate, p_end_date: schedule.endDate,
+          p_anytime: !!schedule.anytime, p_remind_at: schedule.anytime ? schedule.remindAt ?? null : null,
         })
       }
       return saved.id as string

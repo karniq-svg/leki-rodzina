@@ -113,3 +113,19 @@ test('after midnight a late-evening dose from yesterday can still be marked on T
   expect((await f.mama.loadAll()).events.find((e) => e.medicationId === id)?.scheduledFor).toBe('2026-12-18T22:30:00.000Z')
   expect(await within(row).findByText(/✓ Podane – Tata/)).toBeInTheDocument()
 })
+
+test('an any-time dose shows "w ciągu dnia" and can be marked as given', async () => {
+  const { mama, zosia, now } = await twoParents()
+  await mama.saveMedication({
+    childId: zosia.id, name: 'Witamina D', kind: 'suplement', dose: '1 kr.', note: null, cabinetItemId: null,
+    isPrn: false, minIntervalMinutes: null, maxPerDay: null,
+    schedule: { times: [], weekdays: null, startDate: '2026-12-18', endDate: null, anytime: true, remindAt: null },
+  })
+  const user = userEvent.setup()
+  render(<Main api={mama} now={now} />)
+  const r = (await screen.findByText('w ciągu dnia')).closest('li') as HTMLElement
+  expect(within(r).getByText(/Witamina D/)).toBeInTheDocument()
+  expect(within(r).queryByText('Spóźniona')).toBeNull()
+  await user.click(within(r).getByRole('button', { name: 'Podane' }))
+  expect(await within(r).findByText('✓ Podane – Mama 14:30')).toBeInTheDocument()
+})

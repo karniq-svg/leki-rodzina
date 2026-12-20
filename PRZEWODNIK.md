@@ -55,6 +55,7 @@ Jakie powiadomienia przychodzą:
 - **💊 Podaj teraz:** dla leków „w razie potrzeby”, np. syropu na gorączkę. Wybierz lek, sprawdź dawkę i stuknij **Zapisz**. Jeśli od ostatniej dawki minęło mniej czasu niż minimalny odstęp wpisany przy leku, aplikacja zapyta, czy na pewno podać.
 - **Kalendarz:** kropka pod dniem – zielona: wszystko podane, czerwona: coś pominięte, szara: zaplanowane. Stuknij dzień, żeby zobaczyć, kto i kiedy podał.
 - **Leki:** dodawanie i zmiana leków. Wpisz nazwę, dawkę i godziny (albo zaznacz „W razie potrzeby”). Zmiana godzin działa od chwili zapisu i nie zmienia historii. **Zakończ przyjmowanie** przenosi lek do „Zakończone”.
+- **O dowolnej porze dnia:** dobre np. dla suplementów, gdy liczy się tylko, że dawka była podana danego dnia. W formularzu leku w polu **Kiedy:** wybierz **O dowolnej porze dnia**. Na ekranie „Dziś” dawka ma napis „w ciągu dnia”. Jeśli wpiszesz godzinę w polu **Przypomnij, jeśli nie podano do (opcjonalnie)**, a nikt do tej pory nie stuknie **Podane**, przyjdzie jedno przypomnienie (bez powtórek). Bez tej godziny nie ma żadnych przypomnień. Nieodhaczona do północy dawka jest w kalendarzu pominięta.
 - **Apteczka:** leki w domu z datą ważności i tagami (np. gorączka, alergia). Wyszukiwanie po nazwie i filtr po tagu. Przeterminowane pozycje są na czerwono.
 
 Aplikacja **nie podpowiada dawek ani odstępów**. Wszystkie wartości wpisujesz Ty, zgodnie z zaleceniem lekarza lub ulotką.
