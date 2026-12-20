@@ -123,3 +123,23 @@ describe('any time of the day', () => {
     expect(carriedOverDoses(new Date('2026-12-18T23:05:00Z'), [med()], [any({ remindAt: '22:00' })])).toEqual([])
   })
 })
+
+describe('switching between fixed hours and any time during a day', () => {
+  const at10 = '2026-12-18T09:00:00.000Z' // 10:00 in Warsaw on 18.12
+  const timed = sched({ id: 's-timed', times: ['08:00', '20:00'], validTo: at10 })
+  const anyAfter = sched({ id: 's-any', times: [], anytime: true, remindAt: '20:00', validFrom: at10 })
+
+  test('fixed → any time: that day keeps only the fixed doses already due, any time starts the next day', () => {
+    expect(plannedDosesForDate('2026-12-18', [med()], [timed, anyAfter]).map((d) => d.anytime ? 'any' : d.localTime)).toEqual(['08:00'])
+    expect(plannedDosesForDate('2026-12-19', [med()], [timed, anyAfter]).map((d) => d.anytime ? 'any' : d.localTime)).toEqual(['any'])
+  })
+
+  test('any time → fixed: that day stays one any-time dose, fixed hours start the next day', () => {
+    const anyBefore = sched({ id: 's-any0', times: [], anytime: true, remindAt: '18:00', validTo: at10 })
+    const timedAfter = sched({ id: 's-t1', times: ['20:00'], validFrom: at10 })
+    expect(plannedDosesForDate('2026-12-18', [med()], [anyBefore, timedAfter])).toEqual([
+      { medicationId: 'm1', childId: 'c1', scheduledFor: '2026-12-17T23:00:00.000Z', localTime: '00:00', anytime: { remindAt: '18:00' } },
+    ])
+    expect(plannedDosesForDate('2026-12-19', [med()], [anyBefore, timedAfter]).map((d) => d.localTime)).toEqual(['20:00'])
+  })
+})
