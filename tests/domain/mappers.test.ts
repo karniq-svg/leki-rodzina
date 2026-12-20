@@ -10,6 +10,9 @@ describe('database row mappers', () => {
       isPrn: true, minIntervalMinutes: 360, maxPerDay: 4, endedAt: null })
   })
   test('schedule keeps weekdays null and normalises instants', () => {
+    expect(rowToSchedule({ id: 's', medication_id: 'm', times: [], weekdays: null, start_date: '2026-12-18',
+      end_date: null, valid_from: '2026-12-17T23:00:00+00:00', valid_to: null, anytime: true, remind_at: '20:00' }))
+      .toMatchObject({ times: [], anytime: true, remindAt: '20:00' })
     expect(rowToSchedule({ id: 's', medication_id: 'm', times: ['08:00'], weekdays: null, start_date: '2026-12-18',
       end_date: null, valid_from: '2026-12-17T23:00:00+00:00', valid_to: null })).toEqual({
       id: 's', medicationId: 'm', times: ['08:00'], weekdays: null, startDate: '2026-12-18', endDate: null,

@@ -17,6 +17,16 @@ export function plannedDosesForDate(date: ISODate, meds: Medication[], schedules
     if (!med || med.isPrn || !scheduleCovers(s, date)) continue
     const from = Date.parse(s.validFrom)
     const to = s.validTo === null ? Infinity : Date.parse(s.validTo)
+    if (s.anytime) {
+      // The version of the plan in force at the end of the day decides that day's dose.
+      const at = zonedInstant(date, '00:00').getTime()
+      const lastMoment = zonedInstant(addDays(date, 1), '00:00').getTime() - 1
+      const key = `${med.id}|${at}`
+      if (lastMoment < from || lastMoment >= to || seen.has(key)) continue
+      seen.add(key)
+      doses.push({ medicationId: med.id, childId: med.childId, scheduledFor: new Date(at).toISOString(), localTime: '00:00', anytime: { remindAt: s.remindAt ?? null } })
+      continue
+    }
     for (const time of s.times) {
       const at = zonedInstant(date, time).getTime()
       const key = `${med.id}|${at}`
@@ -37,5 +47,5 @@ export const CARRY_OVER_HOURS = 4
 export function carriedOverDoses(now: Date, meds: Medication[], schedules: Schedule[]): PlannedDose[] {
   const yesterday = addDays(localDate(now), -1)
   return plannedDosesForDate(yesterday, meds, schedules)
-    .filter((d) => now.getTime() - Date.parse(d.scheduledFor) <= CARRY_OVER_HOURS * 3_600_000)
+    .filter((d) => !d.anytime && now.getTime() - Date.parse(d.scheduledFor) <= CARRY_OVER_HOURS * 3_600_000)
 }

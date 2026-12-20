@@ -97,3 +97,29 @@ describe('carriedOverDoses', () => {
     expect(carriedOverDoses(new Date('2026-12-19T02:31:00Z'), [med], [sched])).toEqual([])
   })
 })
+
+describe('any time of the day', () => {
+  const any = (o: Partial<Schedule> = {}) => sched({ times: [], anytime: true, remindAt: null, ...o })
+
+  test('one dose per day at local midnight, flagged with its reminder hour', () => {
+    expect(plannedDosesForDate('2026-12-18', [med()], [any({ remindAt: '20:00' })])).toEqual([
+      { medicationId: 'm1', childId: 'c1', scheduledFor: '2026-12-17T23:00:00.000Z', localTime: '00:00', anytime: { remindAt: '20:00' } },
+    ])
+  })
+
+  test('local midnight also on DST days', () => {
+    expect(plannedDosesForDate('2027-03-28', [med()], [any()])[0].scheduledFor).toBe('2027-03-27T23:00:00.000Z')
+    expect(plannedDosesForDate('2027-10-31', [med()], [any()])[0].scheduledFor).toBe('2027-10-30T22:00:00.000Z')
+  })
+
+  test('a plan changed during the day counts with its new version for that day', () => {
+    const old = any({ id: 's-old', remindAt: '09:00', validTo: '2026-12-18T10:00:00.000Z' })
+    const neu = any({ id: 's-new', remindAt: '20:00', validFrom: '2026-12-18T10:00:00.000Z' })
+    expect(plannedDosesForDate('2026-12-18', [med()], [old, neu]).map((d) => d.anytime)).toEqual([{ remindAt: '20:00' }])
+    expect(plannedDosesForDate('2026-12-17', [med()], [old, neu]).map((d) => d.anytime)).toEqual([{ remindAt: '09:00' }])
+  })
+
+  test('never carried over to the next morning', () => {
+    expect(carriedOverDoses(new Date('2026-12-18T23:05:00Z'), [med()], [any({ remindAt: '22:00' })])).toEqual([])
+  })
+})

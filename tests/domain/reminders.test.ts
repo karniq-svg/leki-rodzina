@@ -191,3 +191,49 @@ describe('notification preferences', () => {
     expect(planNotifications(f, at('2026-12-18T13:00:30Z')).map((n) => n.recipientMemberIds)).toEqual([['mama'], ['tata']])
   })
 })
+
+describe('any-time-of-day doses', () => {
+  const anySched = (medicationId: string, remindAt: string | null): Schedule => ({
+    ...daily(medicationId, '00:00'), times: [], anytime: true, remindAt,
+  })
+  const R = '2026-12-18T19:00:00.000Z' // 20:00 in Warsaw
+
+  test('one reminder at the chosen hour, with a note that it was not given today', () => {
+    const f = family({ medications: [med('m2', 'Witamina D', '1 kr.')], schedules: [anySched('m2', '20:00')] })
+    const out = planNotifications(f, at('2026-12-18T19:00:30Z'))
+    expect(out.map((n) => n.key)).toEqual([`dose:F:${R}:0:mama`, `dose:F:${R}:0:tata`])
+    expect(out[0].payload.title).toBe('20:00 · Zosia')
+    expect(out[0].payload.body).toBe('Zosia: Witamina D 1 kr. – jeszcze nie podano dziś')
+  })
+
+  test('no repeats and nothing without a reminder hour', () => {
+    const f = family({ medications: [med('m2', 'Witamina D', '1 kr.')], schedules: [anySched('m2', '20:00')] })
+    expect(planNotifications(f, at('2026-12-18T19:15:30Z'))).toEqual([])
+    const g = family({ medications: [med('m2', 'Witamina D', '1 kr.')], schedules: [anySched('m2', null)] })
+    expect(planNotifications(g, at('2026-12-17T23:00:30Z'))).toEqual([])
+  })
+
+  test('given during the day: no reminder', () => {
+    const f = family({ medications: [med('m2', 'Witamina D', '1 kr.')], schedules: [anySched('m2', '20:00')],
+      events: [{ ...given('m2', '2026-12-17T23:00:00.000Z', '2026-12-18T08:00:00.000Z'), id: 'e-old' }] })
+    expect(planNotifications(f, at('2026-12-18T19:00:30Z'))).toEqual([])
+  })
+
+  test('shares a notification with a timed dose at the same minute; only the timed one repeats', () => {
+    const f = family({ medications: [med('m1', 'Antybiotyk', '5 ml'), med('m2', 'Witamina D', '1 kr.')],
+      schedules: [daily('m1', '20:00'), anySched('m2', '20:00')] })
+    const [first] = planNotifications(f, at('2026-12-18T19:00:30Z'))
+    expect(first.payload.body).toBe('Zosia: Antybiotyk 5 ml\nZosia: Witamina D 1 kr. – jeszcze nie podano dziś')
+    const [repeat] = planNotifications(f, at('2026-12-18T19:15:30Z'))
+    expect(repeat.payload.body).toBe('Zosia: Antybiotyk 5 ml')
+  })
+
+  test('notification preferences apply', () => {
+    const f = family({
+      members: [{ id: 'mama', userId: 'u1', displayName: 'Mama' },
+        { id: 'tata', userId: 'u2', displayName: 'Tata', prefs: { mutedChildIds: ['c1'], due: true, given: true, expiry: true } }],
+      medications: [med('m2', 'Witamina D', '1 kr.')], schedules: [anySched('m2', '20:00')],
+    })
+    expect(planNotifications(f, at('2026-12-18T19:00:30Z')).map((n) => n.recipientMemberIds)).toEqual([['mama']])
+  })
+})

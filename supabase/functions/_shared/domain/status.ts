@@ -1,4 +1,4 @@
-import { localDate } from './time.ts'
+import { localDate, zonedInstant } from './time.ts'
 import type { DayStatus, DoseEvent, DoseStatus, ISODate, PlannedDose } from './types.ts'
 
 export const UNDO_MINUTES = 10
@@ -10,6 +10,12 @@ export function findEvent(dose: PlannedDose, events: DoseEvent[]): DoseEvent | u
 
 export function doseStatus(dose: PlannedDose, event: DoseEvent | undefined, now: Date): DoseStatus {
   if (event) return event.status
+  if (dose.anytime) {
+    const day = localDate(new Date(dose.scheduledFor))
+    if (day < localDate(now)) return 'missed'
+    const remind = dose.anytime.remindAt
+    return remind && now >= zonedInstant(day, remind) ? 'late' : 'upcoming'
+  }
   const at = new Date(dose.scheduledFor)
   if (now < at) return 'upcoming'
   return localDate(at) < localDate(now) ? 'missed' : 'late'

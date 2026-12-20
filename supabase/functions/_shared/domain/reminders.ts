@@ -1,7 +1,7 @@
 import { expiresToday } from './expiry.ts'
 import { plannedDosesForDate } from './schedule.ts'
 import { findEvent, lateCount } from './status.ts'
-import { addDays, localDate, localTime } from './time.ts'
+import { addDays, localDate, localTime, zonedInstant } from './time.ts'
 import { DEFAULT_PREFS, type CabinetItem, type Child, type DoseEvent, type Medication, type Member, type NotifyPrefs, type PlannedDose, type PrnDose, type Schedule } from './types.ts'
 
 export type FamilyTickData = {
@@ -52,12 +52,17 @@ export function planNotifications(f: FamilyTickData, now: Date): OutgoingNotific
   const groups = new Map<string, { n: number; scheduledFor: string; doses: PlannedDose[] }>()
   for (const dose of recent) {
     if (findEvent(dose, f.events)) continue
-    const since = t - Date.parse(dose.scheduledFor)
+    // An any-time dose is reminded once, at its reminder hour, and only if it has one.
+    if (dose.anytime && !dose.anytime.remindAt) continue
+    const remindFor = dose.anytime
+      ? zonedInstant(localDate(new Date(dose.scheduledFor)), dose.anytime.remindAt!).toISOString()
+      : dose.scheduledFor
+    const since = t - Date.parse(remindFor)
     if (since < 0) continue
     const n = Math.floor(since / (REPEAT_MINUTES * MIN))
-    if (n > MAX_REPEATS || since - n * REPEAT_MINUTES * MIN >= SEND_WINDOW_MINUTES * MIN) continue
-    const key = `dose:${f.familyId}:${dose.scheduledFor}:${n}`
-    const g = groups.get(key) ?? { n, scheduledFor: dose.scheduledFor, doses: [] }
+    if (n > (dose.anytime ? 0 : MAX_REPEATS) || since - n * REPEAT_MINUTES * MIN >= SEND_WINDOW_MINUTES * MIN) continue
+    const key = `dose:${f.familyId}:${remindFor}:${n}`
+    const g = groups.get(key) ?? { n, scheduledFor: remindFor, doses: [] }
     g.doses.push(dose)
     groups.set(key, g)
   }
@@ -66,12 +71,13 @@ export function planNotifications(f: FamilyTickData, now: Date): OutgoingNotific
     const prefix = g.n > 0 ? `Przypomnienie (${g.n}/${MAX_REPEATS}): ` : ''
     for (const memberId of everyone) {
       if (!prefsOf(memberId).due) continue
-      const doses = g.doses.filter((d) => follows(memberId, d.childId))
+      // timed doses first, any-time ones after them
+      const doses = g.doses.filter((d) => follows(memberId, d.childId)).sort((a, b) => Number(!!a.anytime) - Number(!!b.anytime))
       if (doses.length === 0) continue
       const names = [...new Set(doses.map((d) => childName(d.childId)))].join(', ')
       const body = doses.map((d) => {
         const m = medById.get(d.medicationId)!
-        return `${childName(d.childId)}: ${m.name} ${m.dose}`
+        return `${childName(d.childId)}: ${m.name} ${m.dose}${d.anytime ? ' – jeszcze nie podano dziś' : ''}`
       }).join('\n')
       out.push({
         key: `${key}:${memberId}`, familyId: f.familyId, recipientMemberIds: [memberId],

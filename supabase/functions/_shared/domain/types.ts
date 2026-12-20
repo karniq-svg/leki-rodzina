@@ -31,6 +31,8 @@ export type Schedule = {
   endDate: ISODate | null
   validFrom: string // ISO instant
   validTo: string | null // ISO instant
+  anytime?: boolean // due once on each covered day, at any time; times is empty
+  remindAt?: HHMM | null // anytime only: remind if still not given at this local time
 }
 
 export type DoseEvent = {
@@ -43,7 +45,8 @@ export type DoseEvent = {
   dose?: string | null // amount when recorded (null for older records)
 }
 
-export type PlannedDose = { medicationId: string; childId: string; scheduledFor: string; localTime: HHMM }
+// An any-time dose is identified by local midnight of its day (scheduledFor, localTime '00:00').
+export type PlannedDose = { medicationId: string; childId: string; scheduledFor: string; localTime: HHMM; anytime?: { remindAt: HHMM | null } }
 export type DoseStatus = 'given' | 'skipped' | 'upcoming' | 'late' | 'missed'
 export type DayStatus = 'none' | 'planned' | 'ok' | 'missed'
 

@@ -78,3 +78,19 @@ describe('canUndo', () => {
     expect(canUndo(at, new Date('2026-12-18T13:10:00.000Z'))).toBe(false)
   })
 })
+
+describe('any time of the day', () => {
+  const anyDose = (remindAt: string | null): PlannedDose =>
+    ({ medicationId: 'm1', childId: 'c1', scheduledFor: '2026-12-17T23:00:00.000Z', localTime: '00:00', anytime: { remindAt } })
+
+  test('without a reminder hour it is never late during its day', () => {
+    expect(doseStatus(anyDose(null), undefined, new Date('2026-12-18T22:30:00Z'))).toBe('upcoming')
+  })
+  test('with a reminder hour it is late only from that hour', () => {
+    expect(doseStatus(anyDose('20:00'), undefined, new Date('2026-12-18T18:59:00Z'))).toBe('upcoming')
+    expect(doseStatus(anyDose('20:00'), undefined, new Date('2026-12-18T19:00:00Z'))).toBe('late')
+  })
+  test('unmarked by the next day it is missed', () => {
+    expect(doseStatus(anyDose(null), undefined, new Date('2026-12-18T23:00:00Z'))).toBe('missed')
+  })
+})

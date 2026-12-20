@@ -23,6 +23,7 @@ export const rowToMedication = (r: Row): Medication => ({
 export const rowToSchedule = (r: Row): Schedule => ({
   id: r.id, medicationId: r.medication_id, times: r.times, weekdays: r.weekdays, startDate: r.start_date,
   endDate: r.end_date, validFrom: iso(r.valid_from), validTo: isoOrNull(r.valid_to),
+  ...(r.anytime ? { anytime: true, remindAt: r.remind_at ?? null } : {}),
 })
 
 export const rowToEvent = (r: Row): DoseEvent => ({
