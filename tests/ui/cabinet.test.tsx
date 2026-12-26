@@ -234,3 +234,10 @@ test('a row is one line of name and date with tags below; the note is not shown'
   expect(within(row).getByText('alergia')).toBeInTheDocument()
   expect(within(row).queryByText('po jedzeniu')).toBeNull()
 })
+
+test('tag filters sit below the results list', async () => {
+  await setupWithUntagged()
+  const tags = screen.getByRole('group', { name: 'Tagi' })
+  expect(list().compareDocumentPosition(tags) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(tags).toHaveClass('chips', 'small')
+})

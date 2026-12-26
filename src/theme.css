@@ -128,6 +128,8 @@ legend { font-weight: 600; color: var(--heading); margin-bottom: 6px; }
 .chips legend { width: 100%; }
 .chip { background: var(--card); color: var(--heading); font-weight: 600; }
 .chip.selected { background: var(--primary); color: #fff; }
+.chips.small { gap: 6px; margin-bottom: 12px; }
+.chips.small .chip { min-height: 34px; padding: 4px 12px; font-size: 0.85rem; border-radius: 999px; }
 .units { display: flex; gap: 6px; }
 .units .chip { flex: 1; min-width: 0; padding: 0 4px; }
 .med-row { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }

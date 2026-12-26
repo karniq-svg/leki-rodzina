@@ -68,18 +68,6 @@ export function Cabinet({ snap, api, now, reload }: Props) {
               {SORTS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
             </select>
           </label>
-          {tagsInUse.length > 0 && (
-            <div className="chips" role="group" aria-label="Tagi">
-              {tagsInUse.map((t) => (
-                <button key={t} type="button" className={`chip${tag === t ? ' selected' : ''}`} aria-pressed={tag === t}
-                  onClick={() => { setTag(tag === t ? null : t); setOther(false) }}>{t}</button>
-              ))}
-              {showOther && (
-                <button type="button" className={`chip${other ? ' selected' : ''}`} aria-pressed={other}
-                  onClick={() => { setOther(!other); setTag(null) }}>{`Pozostałe (${untaggedCount})`}</button>
-              )}
-            </div>
-          )}
           {shown.length === 0 && <p className="muted">Nic nie znaleziono.</p>}
           <ul className="plain-list" aria-label="Apteczka">
             {shown.map((i) => {
@@ -104,6 +92,18 @@ export function Cabinet({ snap, api, now, reload }: Props) {
               )
             })}
           </ul>
+          {tagsInUse.length > 0 && (
+            <div className="chips small" role="group" aria-label="Tagi">
+              {tagsInUse.map((t) => (
+                <button key={t} type="button" className={`chip${tag === t ? ' selected' : ''}`} aria-pressed={tag === t}
+                  onClick={() => { setTag(tag === t ? null : t); setOther(false) }}>{t}</button>
+              ))}
+              {showOther && (
+                <button type="button" className={`chip${other ? ' selected' : ''}`} aria-pressed={other}
+                  onClick={() => { setOther(!other); setTag(null) }}>{`Pozostałe (${untaggedCount})`}</button>
+              )}
+            </div>
+          )}
         </>
       )}
       <button type="button" className="give-now" onClick={() => setEditing('new')}>+ Dodaj do apteczki</button>
