@@ -99,3 +99,83 @@ test('delete asks for confirmation and clears the link from a medicine', async (
   expect(snap.cabinetItems).toHaveLength(0)
   expect(snap.medications.find((m) => m.id === medId)!.cabinetItemId).toBeNull()
 })
+
+async function setupWithUntagged(extra: { name: string; tags: string[] }[] = []) {
+  const f = await twoParents()
+  await f.mama.saveCabinetItem({ name: 'Wapno', expiresOn: '2027-01-12', tags: ['alergia'], note: null })
+  await f.mama.saveCabinetItem({ name: 'Maść', expiresOn: '2027-02-01', tags: [], note: null })
+  await f.mama.saveCabinetItem({ name: 'Plaster', expiresOn: '2027-03-01', tags: [], note: null })
+  for (const e of extra) await f.mama.saveCabinetItem({ name: e.name, expiresOn: '2027-04-01', tags: e.tags, note: null })
+  const user = userEvent.setup()
+  render(<Main api={f.tata} now={f.now} />)
+  await screen.findByRole('button', { name: '+ Dodaj do apteczki' })
+  return { ...f, user, tags: () => screen.getByRole('group', { name: 'Tagi' }) }
+}
+const names = () => within(list()).getAllByRole('button').map((b) => b.querySelector('.item-name')?.textContent)
+
+test('„Pozostałe (N)” is the last chip, shows items without tags, and a second tap clears it', async () => {
+  const { user, tags } = await setupWithUntagged()
+  const chips = within(tags()).getAllByRole('button')
+  expect(chips.at(-1)).toHaveTextContent('Pozostałe (2)')
+  await user.click(within(tags()).getByRole('button', { name: 'Pozostałe (2)' }))
+  expect(names()).toEqual(['Maść', 'Plaster'])
+  await user.click(within(tags()).getByRole('button', { name: 'Pozostałe (2)' }))
+  expect(names()).toEqual(['Wapno', 'Maść', 'Plaster'])
+})
+
+test('picking a tag after „Pozostałe” switches the filter, and search combines with it', async () => {
+  const { user, tags } = await setupWithUntagged()
+  await user.click(within(tags()).getByRole('button', { name: 'Pozostałe (2)' }))
+  await user.type(screen.getByLabelText('Szukaj'), 'pla')
+  expect(names()).toEqual(['Plaster'])
+  await user.clear(screen.getByLabelText('Szukaj'))
+  await user.click(within(tags()).getByRole('button', { name: 'alergia' }))
+  expect(names()).toEqual(['Wapno'])
+  expect(within(tags()).getByRole('button', { name: 'Pozostałe (2)' })).toHaveAttribute('aria-pressed', 'false')
+})
+
+test('when every item gets a tag the chip disappears and the list is whole again', async () => {
+  const { user, tags } = await setupWithUntagged()
+  for (const n of ['Maść', 'Plaster']) {
+    await user.click(within(tags()).getByRole('button', { name: /^Pozostałe/ }))
+    if (!names().includes(n)) await user.click(within(tags()).getByRole('button', { name: /^Pozostałe/ }))
+    await user.click(within(list()).getByRole('button', { name: new RegExp(n) }))
+    await user.type(screen.getByLabelText('Nowy tag'), 'skóra{Enter}')
+    await user.click(screen.getByRole('button', { name: 'Zapisz' }))
+    await screen.findByRole('button', { name: '+ Dodaj do apteczki' })
+  }
+  expect(within(tags()).queryByRole('button', { name: /^Pozostałe/ })).toBeNull()
+  expect(names()).toEqual(['Wapno', 'Maść', 'Plaster'])
+})
+
+test('no chip when no item has a tag', async () => {
+  const f = await twoParents()
+  await f.mama.saveCabinetItem({ name: 'Maść', expiresOn: '2027-02-01', tags: [], note: null })
+  render(<Main api={f.tata} now={f.now} />)
+  await screen.findByRole('button', { name: '+ Dodaj do apteczki' })
+  expect(screen.queryByRole('button', { name: /^Pozostałe/ })).toBeNull()
+})
+
+test('a real tag named „pozostałe” is a separate chip', async () => {
+  const { user, tags } = await setupWithUntagged([{ name: 'Bandaż', tags: ['pozostałe'] }])
+  await user.click(within(tags()).getByRole('button', { name: 'pozostałe' }))
+  expect(names()).toEqual(['Bandaż'])
+  await user.click(within(tags()).getByRole('button', { name: 'Pozostałe (2)' }))
+  expect(names()).toEqual(['Maść', 'Plaster'])
+})
+
+test('after the chip has gone, a new untagged item does not switch the filter back on by itself', async () => {
+  const f = await twoParents()
+  await f.mama.saveCabinetItem({ name: 'Wapno', expiresOn: '2027-01-12', tags: ['alergia'], note: null })
+  await f.mama.saveCabinetItem({ name: 'Maść', expiresOn: '2027-02-01', tags: [], note: null })
+  const user = userEvent.setup()
+  render(<Main api={f.tata} now={f.now} />)
+  await user.click(await screen.findByRole('button', { name: 'Pozostałe (1)' }))
+  await user.click(within(list()).getByRole('button', { name: /Maść/ }))
+  await user.type(screen.getByLabelText('Nowy tag'), 'skóra{Enter}')
+  await user.click(screen.getByRole('button', { name: 'Zapisz' }))
+  await screen.findByRole('button', { name: '+ Dodaj do apteczki' })
+  await f.mama.saveCabinetItem({ name: 'Plaster', expiresOn: '2027-03-01', tags: [], note: null })
+  expect(await screen.findByRole('button', { name: 'Pozostałe (1)' })).toHaveAttribute('aria-pressed', 'false')
+  expect(names()).toEqual(['Wapno', 'Maść', 'Plaster'])
+})

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { filterCabinet, isExpired } from '@domain/expiry.ts'
 import { localDate } from '@domain/time.ts'
 import type { CabinetItem } from '@domain/types.ts'
@@ -12,15 +12,22 @@ export function Cabinet({ snap, api, now, reload }: Props) {
   const [editing, setEditing] = useState<CabinetItem | 'new' | null>(null)
   const [text, setText] = useState('')
   const [tag, setTag] = useState<string | null>(null)
+  const [other, setOther] = useState(false) // the „Pozostałe” chip: items without tags
   const today = localDate(now)
   const tagsInUse = [...new Set(snap.cabinetItems.flatMap((i) => i.tags))].sort((a, b) => a.localeCompare(b, 'pl'))
+  const untaggedCount = snap.cabinetItems.filter((i) => i.tags.length === 0).length
+  const showOther = untaggedCount > 0 && tagsInUse.length > 0 // with no tags at all it would just be the whole list
+  // Once the chip has gone, its filter is off: a later untagged item must not switch it back on.
+  useEffect(() => { if (!showOther) setOther(false) }, [showOther])
 
   if (editing) {
     return <CabinetItemForm api={api} item={editing === 'new' ? null : editing} tagsInUse={tagsInUse}
       onDone={() => setEditing(null)} reload={reload} />
   }
 
-  const shown = filterCabinet(snap.cabinetItems, { text, tag: tag !== null && tagsInUse.includes(tag) ? tag : null })
+  const shown = filterCabinet(snap.cabinetItems, {
+    text, tag: tag !== null && tagsInUse.includes(tag) ? tag : null, untagged: other && showOther,
+  })
 
   return (
     <main>
@@ -36,8 +43,12 @@ export function Cabinet({ snap, api, now, reload }: Props) {
             <div className="chips" role="group" aria-label="Tagi">
               {tagsInUse.map((t) => (
                 <button key={t} type="button" className={`chip${tag === t ? ' selected' : ''}`} aria-pressed={tag === t}
-                  onClick={() => setTag(tag === t ? null : t)}>{t}</button>
+                  onClick={() => { setTag(tag === t ? null : t); setOther(false) }}>{t}</button>
               ))}
+              {showOther && (
+                <button type="button" className={`chip${other ? ' selected' : ''}`} aria-pressed={other}
+                  onClick={() => { setOther(!other); setTag(null) }}>{`Pozostałe (${untaggedCount})`}</button>
+              )}
             </div>
           )}
           {shown.length === 0 && <p className="muted">Nic nie znaleziono.</p>}

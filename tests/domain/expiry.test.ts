@@ -36,6 +36,11 @@ describe('filterCabinet', () => {
   test('ł matches l (not covered by Unicode decomposition)', () => {
     expect(filterCabinet([item('Płyn do nosa', '2027-01-01')], { text: 'plyn', tag: null })).toHaveLength(1)
   })
+  test('untagged filter keeps only items without tags, and combines with search', () => {
+    const more = [...items, item('Maść', '2027-02-01'), item('Plaster', '2027-03-01')]
+    expect(filterCabinet(more, { text: '', tag: null, untagged: true }).map((i) => i.name)).toEqual(['Maść', 'Plaster'])
+    expect(filterCabinet(more, { text: 'pla', tag: null, untagged: true }).map((i) => i.name)).toEqual(['Plaster'])
+  })
   test('tag filter is exact', () => {
     expect(filterCabinet(items, { text: '', tag: 'ból' }).map((i) => i.name)).toEqual(['Nurofen Forte'])
     expect(filterCabinet(items, { text: '', tag: 'bó' })).toEqual([])

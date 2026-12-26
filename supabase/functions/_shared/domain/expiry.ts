@@ -16,9 +16,11 @@ function fold(s: string): string {
   return s.toLocaleLowerCase('pl').normalize('NFD').replace(/\p{M}/gu, '').replace(/ł/g, 'l')
 }
 
-export function filterCabinet(items: CabinetItem[], q: { text: string; tag: string | null }): CabinetItem[] {
+/** untagged: only items without any tag (the „Pozostałe” chip). */
+export function filterCabinet(items: CabinetItem[], q: { text: string; tag: string | null; untagged?: boolean }): CabinetItem[] {
   const text = fold(q.text.trim())
   return items
-    .filter((i) => (text === '' || fold(i.name).includes(text)) && (q.tag === null || i.tags.includes(q.tag)))
+    .filter((i) => (text === '' || fold(i.name).includes(text)) && (q.tag === null || i.tags.includes(q.tag)) &&
+      (!q.untagged || i.tags.length === 0))
     .sort((a, b) => (a.expiresOn < b.expiresOn ? -1 : a.expiresOn > b.expiresOn ? 1 : 0))
 }

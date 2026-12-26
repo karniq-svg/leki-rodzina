@@ -56,7 +56,7 @@ Jakie powiadomienia przychodzą:
 - **Kalendarz:** kropka pod dniem – zielona: wszystko podane, czerwona: coś pominięte, szara: zaplanowane. Stuknij dzień, żeby zobaczyć, kto i kiedy podał.
 - **Leki:** dodawanie i zmiana leków. Wpisz nazwę, dawkę i godziny (albo zaznacz „W razie potrzeby”). Zmiana godzin działa od chwili zapisu i nie zmienia historii. **Zakończ przyjmowanie** przenosi lek do „Zakończone”.
 - **O dowolnej porze dnia:** dobre np. dla suplementów, gdy liczy się tylko, że dawka była podana danego dnia. W formularzu leku w polu **Kiedy:** wybierz **O dowolnej porze dnia**. Na ekranie „Dziś” dawka ma napis „w ciągu dnia”. Jeśli wpiszesz godzinę w polu **Przypomnij, jeśli nie podano do (opcjonalnie)**, a nikt do tej pory nie stuknie **Podane** ani **Pomiń**, przyjdzie jedno przypomnienie (bez powtórek), a dawka będzie oznaczona jako spóźniona. Bez tej godziny nie ma żadnych przypomnień. Nieodhaczona do północy dawka jest w kalendarzu pominięta. Zmiana leku ze stałych godzin na dowolną porę (lub odwrotnie) zaczyna działać od następnego dnia, żeby danego dnia nie pojawiła się druga dawka.
-- **Apteczka:** leki w domu z datą ważności i tagami (np. gorączka, alergia). Wyszukiwanie po nazwie i filtr po tagu. Przeterminowane pozycje są na czerwono.
+- **Apteczka:** leki w domu z datą ważności i tagami (np. gorączka, alergia). Wyszukiwanie po nazwie i filtr po tagu. Przycisk **Pozostałe (N)** pokazuje leki bez żadnego tagu – łatwo je wtedy otworzyć i przypisać tagi. Przeterminowane pozycje są na czerwono.
 
 Aplikacja **nie podpowiada dawek ani odstępów**. Wszystkie wartości wpisujesz Ty, zgodnie z zaleceniem lekarza lub ulotką.
 
