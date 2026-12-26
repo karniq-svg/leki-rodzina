@@ -13,9 +13,8 @@ Nurofen (syrop)…                 do 12.01.2027
 ```
 - **Ważność** (domyślnie): najbliższy termin na górze.
 - **A–Z**: alfabetycznie po polsku (Ł po L, Ż na końcu).
-- **Przeznaczenie**: grupy z nagłówkiem tagu (tagi A–Z), lek z kilkoma tagami w każdej swojej grupie,
-  na końcu grupa „Pozostałe” (bez tagu); w grupie według ważności. Przy włączonym filtrze tagu –
-  tylko grupa tego tagu; przy filtrze „Pozostałe” – tylko grupa „Pozostałe”.
+- **Przeznaczenie** (wersja B, wybór użytkownika): jedna lista, każdy lek raz, alfabetycznie według
+  pierwszego (alfabetycznie) tagu leku; przy tym samym tagu według ważności; leki bez tagu na końcu.
 - **Ostatnio używane**: ostatnio użyty na górze, z dopiskiem „użyty DD.MM”; nigdy nieużywane na końcu wg ważności.
   Użycie = „Podaj teraz” z tej pozycji apteczki albo „Podane” leku z planu powiązanego z tą pozycją.
 - Filtr (szukaj, tag, Pozostałe) działa najpierw, potem kolejność.
@@ -28,6 +27,6 @@ Nurofen (syrop)…                 do 12.01.2027
 - Wiersz nadal ≥ 48 px wysokości (dotyk).
 
 ## Podejścia
-1. **Czyste funkcje w domenie + przełącznik w ekranie (wybrane)** – `sortCabinet`, `cabinetLastUsed`, `groupCabinetByTag`; ekran tylko wybiera tryb.
+1. **Czyste funkcje w domenie + przełącznik w ekranie (wybrane)** – `sortCabinet`, `cabinetLastUsed`; ekran tylko wybiera tryb.
 2. Kolumna „ostatnio użyty” w bazie – zbędna, dane już są w historii dawek; odrzucone.
-3. Przeznaczenie jako jedna lista wg pierwszego tagu – użytkownik wybrał grupy.
+3. Przeznaczenie jako grupy z nagłówkami (lek w każdej swojej grupie) – użytkownik wybrał jedną listę (B).
