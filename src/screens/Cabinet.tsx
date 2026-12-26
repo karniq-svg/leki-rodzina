@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { filterCabinet, isExpired } from '@domain/expiry.ts'
+import { cabinetLastUsed, filterCabinet, isExpired, sortCabinet, type CabinetSort } from '@domain/expiry.ts'
 import { localDate } from '@domain/time.ts'
 import type { CabinetItem } from '@domain/types.ts'
 import type { FamilyApi, FamilySnapshot } from '../data/api.ts'
@@ -8,11 +8,33 @@ import { CabinetItemForm } from './CabinetItemForm.tsx'
 
 type Props = { snap: FamilySnapshot; api: FamilyApi; now: Date; reload: () => Promise<void> }
 
+const SORTS: { key: CabinetSort; label: string }[] = [
+  { key: 'expiry', label: 'Ważność' },
+  { key: 'name', label: 'A–Z' },
+  { key: 'purpose', label: 'Przeznaczenie' },
+  { key: 'recent', label: 'Ostatnio używane' },
+]
+const SORT_KEY = 'leki.cabinetSort' // remembered per phone
+
+function storedSort(): CabinetSort {
+  try {
+    const v = localStorage.getItem(SORT_KEY)
+    return SORTS.some((s) => s.key === v) ? (v as CabinetSort) : 'expiry'
+  } catch { return 'expiry' }
+}
+
+const fmtDayMonth = (iso: string) => fmtDate(localDate(new Date(iso))).slice(0, 5)
+
 export function Cabinet({ snap, api, now, reload }: Props) {
   const [editing, setEditing] = useState<CabinetItem | 'new' | null>(null)
   const [text, setText] = useState('')
   const [tag, setTag] = useState<string | null>(null)
   const [other, setOther] = useState(false) // the „Pozostałe” chip: items without tags
+  const [sort, setSortState] = useState<CabinetSort>(storedSort)
+  const setSort = (s: CabinetSort) => {
+    setSortState(s)
+    try { localStorage.setItem(SORT_KEY, s) } catch { /* private mode: not remembered */ }
+  }
   const today = localDate(now)
   const tagsInUse = [...new Set(snap.cabinetItems.flatMap((i) => i.tags))].sort((a, b) => a.localeCompare(b, 'pl'))
   const untaggedCount = snap.cabinetItems.filter((i) => i.tags.length === 0).length
@@ -25,9 +47,10 @@ export function Cabinet({ snap, api, now, reload }: Props) {
       onDone={() => setEditing(null)} reload={reload} />
   }
 
-  const shown = filterCabinet(snap.cabinetItems, {
+  const lastUsed = cabinetLastUsed(snap.cabinetItems, snap.medications, snap.events, snap.prnDoses)
+  const shown = sortCabinet(filterCabinet(snap.cabinetItems, {
     text, tag: tag !== null && tagsInUse.includes(tag) ? tag : null, untagged: other && showOther,
-  })
+  }), sort, lastUsed)
 
   return (
     <main>
@@ -38,6 +61,12 @@ export function Cabinet({ snap, api, now, reload }: Props) {
         <>
           <label>Szukaj
             <input type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="np. nurofen" />
+          </label>
+          <label className="sort-row">
+            <span aria-hidden="true">Sortuj:</span>
+            <select aria-label="Sortuj" value={sort} onChange={(e) => setSort(e.target.value as CabinetSort)}>
+              {SORTS.map((s) => <option key={s.key} value={s.key}>{s.label}</option>)}
+            </select>
           </label>
           {tagsInUse.length > 0 && (
             <div className="chips" role="group" aria-label="Tagi">
@@ -58,16 +87,18 @@ export function Cabinet({ snap, api, now, reload }: Props) {
               return (
                 <li key={i.id} className={expired ? 'expired' : undefined}>
                   <button type="button" className="choice item-row" onClick={() => setEditing(i)}>
-                    <span className="item-name">{i.name}</span>
-                    <span className={expired ? 'item-date bad' : 'item-date muted'}>
-                      {expired && <strong>Przeterminowany</strong>}
-                      {expired && ' · '}
-                      {`ważny do ${fmtDate(i.expiresOn)}`}
+                    <span className="item-line">
+                      <span className="item-name">{i.name}</span>
+                      <span className={expired ? 'item-date bad' : 'item-date muted'}>
+                        {expired && <span className="sr-only">Przeterminowany</span>}
+                        {sort === 'recent' && lastUsed.has(i.id) && <span>{`użyty ${fmtDayMonth(lastUsed.get(i.id)!)} · `}</span>}
+                        {expired && <span aria-hidden="true">⚠ </span>}
+                        <span>{`do ${fmtDate(i.expiresOn)}`}</span>
+                      </span>
                     </span>
                     {i.tags.length > 0 && (
                       <span className="item-tags">{i.tags.map((t) => <span key={t} className="tag-pill">{t}</span>)}</span>
                     )}
-                    {i.note && <span className="muted">{i.note}</span>}
                   </button>
                 </li>
               )

@@ -64,7 +64,7 @@ export function cabinetLastUsed(items: CabinetItem[], meds: Medication[], events
     const prev = out.get(itemId)
     if (prev === undefined || Date.parse(at) > Date.parse(prev)) out.set(itemId, at)
   }
-  for (const p of prnDoses) note(p.cabinetItemId, p.givenAt)
+  for (const p of prnDoses) note(p.cabinetItemId ?? (p.medicationId ? itemOfMed.get(p.medicationId) : undefined), p.givenAt)
   for (const e of events) if (e.status === 'given') note(itemOfMed.get(e.medicationId), e.at)
   return out
 }

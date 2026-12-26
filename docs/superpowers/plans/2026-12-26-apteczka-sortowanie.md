@@ -8,7 +8,7 @@
 **Spec:** docs/superpowers/specs/2026-12-26-apteczka-sortowanie-design.md
 
 ## Global Constraints
-- Copy (exact): group label „Sortuj”, chips „Ważność”, „A–Z”, „Przeznaczenie”, „Ostatnio używane”; row date „do DD.MM.RRRR”; „użyty DD.MM”.
+- Copy (exact): drop-down „Sortuj” with options „Ważność”, „A–Z”, „Przeznaczenie”, „Ostatnio używane”; row date „do DD.MM.RRRR”; „użyty DD.MM”.
 - Polish collation: `localeCompare(…, 'pl')`.
 - Rows ≥ 48 px.
 

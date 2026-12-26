@@ -29,7 +29,7 @@ async function addNurofen(user: ReturnType<typeof userEvent.setup>) {
 
 test('rows show name, expiry date and tags; an item expiring today is marked expired', async () => {
   const { user, mama } = await setup()
-  expect(within(list()).getByText('ważny do 12.01.2027')).toBeInTheDocument()
+  expect(within(list()).getByText('do 12.01.2027')).toBeInTheDocument()
   await addNurofen(user)
   const row = within(list()).getByRole('button', { name: /Nurofen \(syrop\)/ })
   expect(within(row).getByText('Przeterminowany')).toBeInTheDocument()
@@ -178,4 +178,59 @@ test('after the chip has gone, a new untagged item does not switch the filter ba
   await f.mama.saveCabinetItem({ name: 'Plaster', expiresOn: '2027-03-01', tags: [], note: null })
   expect(await screen.findByRole('button', { name: 'Pozostałe (1)' })).toHaveAttribute('aria-pressed', 'false')
   expect(names()).toEqual(['Wapno', 'Maść', 'Plaster'])
+})
+
+async function setupSort() {
+  localStorage.removeItem('leki.cabinetSort')
+  const f = await twoParents()
+  await f.mama.saveCabinetItem({ name: 'Wapno', expiresOn: '2027-01-12', tags: ['alergia'], note: 'po jedzeniu' })
+  await f.mama.saveCabinetItem({ name: 'Żel', expiresOn: '2027-05-01', tags: ['skóra'], note: null })
+  await f.mama.saveCabinetItem({ name: 'Maść', expiresOn: '2026-12-30', tags: [], note: null })
+  await f.mama.saveCabinetItem({ name: 'Nurofen', expiresOn: '2027-03-01', tags: ['gorączka', 'ból'], note: null })
+  const items = (await f.mama.loadAll()).cabinetItems
+  const nurofen = items.find((i) => i.name === 'Nurofen')!
+  await f.mama.givePrn({ childId: f.zosia.id, medicationId: null, cabinetItemId: nurofen.id, name: 'Nurofen', dose: '5 ml', givenAt: '2026-12-17T20:00:00.000Z' })
+  const user = userEvent.setup()
+  const view = render(<Main api={f.tata} now={f.now} />)
+  await screen.findByRole('button', { name: '+ Dodaj do apteczki' })
+  return { ...f, user, view, sort: () => screen.getByRole('combobox', { name: 'Sortuj' }) as HTMLSelectElement }
+}
+
+test('sort chips change the order; „Ważność” is the default', async () => {
+  const { user, sort } = await setupSort()
+  expect(sort().selectedOptions[0]).toHaveTextContent('Ważność')
+  expect(names()).toEqual(['Maść', 'Wapno', 'Nurofen', 'Żel'])
+  await user.selectOptions(sort(), 'A–Z')
+  expect(names()).toEqual(['Maść', 'Nurofen', 'Wapno', 'Żel'])
+  await user.selectOptions(sort(), 'Przeznaczenie')
+  expect(names()).toEqual(['Wapno', 'Nurofen', 'Żel', 'Maść']) // alergia, ból (Nurofen's first tag), skóra, untagged
+  await user.selectOptions(sort(), 'Ostatnio używane')
+  expect(names()[0]).toBe('Nurofen')
+  expect(within(list()).getByText(/użyty 17\.12/)).toBeInTheDocument()
+})
+
+test('the chosen sort is remembered on this phone', async () => {
+  const { user, sort, view, tata, now } = await setupSort()
+  await user.selectOptions(sort(), 'A–Z')
+  view.unmount()
+  render(<Main api={tata} now={now} />)
+  await screen.findByRole('button', { name: '+ Dodaj do apteczki' })
+  expect((screen.getByRole('combobox', { name: 'Sortuj' }) as HTMLSelectElement).selectedOptions[0]).toHaveTextContent('A–Z')
+})
+
+test('an unknown stored sort falls back to „Ważność”', async () => {
+  localStorage.setItem('leki.cabinetSort', 'nonsense')
+  const f = await twoParents()
+  await f.mama.saveCabinetItem({ name: 'Wapno', expiresOn: '2027-01-12', tags: ['alergia'], note: null })
+  render(<Main api={f.tata} now={f.now} />)
+  await screen.findByRole('button', { name: '+ Dodaj do apteczki' })
+  expect((screen.getByRole('combobox', { name: 'Sortuj' }) as HTMLSelectElement).selectedOptions[0]).toHaveTextContent('Ważność')
+})
+
+test('a row is one line of name and date with tags below; the note is not shown', async () => {
+  await setupSort()
+  const row = within(list()).getByRole('button', { name: /Wapno/ })
+  expect(within(row).getByText('do 12.01.2027')).toBeInTheDocument()
+  expect(within(row).getByText('alergia')).toBeInTheDocument()
+  expect(within(row).queryByText('po jedzeniu')).toBeNull()
 })

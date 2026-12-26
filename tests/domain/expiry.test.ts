@@ -78,6 +78,13 @@ describe('sortCabinet', () => {
     const used = new Map([['Lek A', '2026-12-10T08:00:00.000Z'], ['Żel na rany', '2026-12-17T08:00:00.000Z']])
     expect(names(sortCabinet(items, 'recent', used))).toEqual(['Żel na rany', 'Lek A', 'Maść', 'Łagodny syrop', 'Nurofen'])
   })
+  test('ties: same last use → by expiry; same name → by expiry', () => {
+    const xs = [item('B', '2027-02-01'), item('A', '2027-03-01'), item('C', '2027-01-01')]
+    const t = '2026-12-10T08:00:00.000Z'
+    expect(names(sortCabinet(xs, 'recent', new Map([['A', t], ['B', t]])))).toEqual(['B', 'A', 'C'])
+    const same = [{ ...item('Syrop', '2027-05-01'), id: 's2' }, { ...item('Syrop', '2027-01-01'), id: 's1' }]
+    expect(sortCabinet(same, 'name', none).map((i) => i.id)).toEqual(['s1', 's2'])
+  })
   test('does not change the input array', () => {
     const copy = [...items]
     sortCabinet(items, 'name', none)
@@ -102,5 +109,18 @@ describe('cabinetLastUsed', () => {
       [ev('m1', '2026-12-15T07:00:00.000Z'), ev('m1', '2026-12-16T07:00:00.000Z', 'skipped'), ev('m2', '2026-12-17T07:00:00.000Z')],
       [prn('Nurofen', '2026-12-10T01:00:00.000Z'), prn('Nurofen', '2026-12-12T01:00:00.000Z')])
     expect(Object.fromEntries(used)).toEqual({ Nurofen: '2026-12-12T01:00:00.000Z', Wapno: '2026-12-15T07:00:00.000Z' })
+  })
+
+  test('„Podaj teraz” of an as-needed medicine linked to the item counts as a use of the item', () => {
+    const p = { ...prn(null, '2026-12-18T06:00:00.000Z'), medicationId: 'm1' }
+    const used = cabinetLastUsed([item('Wapno', '2027-02-01')], [med('m1', 'Wapno')], [], [p])
+    expect(used.get('Wapno')).toBe('2026-12-18T06:00:00.000Z')
+  })
+
+  test('only the current link counts, and unknown items are ignored', () => {
+    // m1 used to point elsewhere; now it is linked to Wapno, so its past doses count for Wapno
+    const used = cabinetLastUsed([item('Wapno', '2027-02-01')], [med('m1', 'Wapno'), med('m2', 'Gone')],
+      [ev('m1', '2026-12-01T07:00:00.000Z'), ev('m2', '2026-12-05T07:00:00.000Z')], [prn('Gone', '2026-12-06T07:00:00.000Z')])
+    expect(Object.fromEntries(used)).toEqual({ Wapno: '2026-12-01T07:00:00.000Z' })
   })
 })

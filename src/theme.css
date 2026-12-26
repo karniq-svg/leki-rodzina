@@ -143,8 +143,13 @@ legend { font-weight: 600; color: var(--heading); margin-bottom: 6px; }
 .day-dot.ok { background: var(--ok); }
 .day-dot.missed { background: var(--bad); }
 .day-dot.planned { background: #b8c4ce; }
-.item-row { flex-direction: column; align-items: flex-start; gap: 4px; }
-.item-name { font-weight: 700; color: var(--heading); }
+.item-row { flex-direction: column; align-items: stretch; gap: 4px; padding-top: 8px; padding-bottom: 8px; margin-bottom: 6px; }
+.item-line { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.item-name { font-weight: 700; color: var(--heading); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item-date { flex: none; white-space: nowrap; font-size: 0.9rem; }
+.sort-row { flex-direction: row; align-items: center; gap: 10px; margin-bottom: 8px; }
+.sort-row select { flex: 1; min-width: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .item-date.bad { color: var(--bad); }
 li.expired .item-row { box-shadow: inset 4px 0 0 var(--bad); }
 li.expired .item-name { color: var(--bad); }
